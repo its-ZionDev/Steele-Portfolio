@@ -12,7 +12,15 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "tokens": "tsx scripts/generate-tokens.ts",
+    "predev": "npm run tokens",
+    "prebuild": "npm run tokens",
+    "lint:css": "stylelint \"**/*.css\"",
+    "check:svg": "tsx scripts/check-svg-colors.ts",
+    "check": "npm run format:check && npm run lint && npm run lint:css && npm run check:svg && npm run typecheck",
+    "check:tokens": "npm run tokens && git diff --exit-code styles/tokens.css",
+    "check:budget": "tsx scripts/check-js-budget.ts"
   },
   "dependencies": {
     "next": "16.4.3",
@@ -28,7 +36,9 @@
     "eslint-config-next": "16.4.3",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.9.10",
+    "stylelint": "^17.16.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

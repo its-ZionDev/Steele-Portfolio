@@ -1,0 +1,89 @@
+/* GENERATED from styles/tokens.ts by scripts/generate-tokens.ts. Do not edit. */
+
+@theme static {
+  --*: initial;
+  --color-bg: #f6f1e7;
+  --color-surface: #fffaf0;
+  --color-surface-alt: #ece4d3;
+  --color-text: #1f1b16;
+  --color-text-muted: #6b6358;
+  --color-accent-1: #e0a526;
+  --color-accent-2: #2a9d8f;
+  --color-accent-3: #e76f51;
+  --color-border: #d9cfba;
+  --font-sans: var(--font-exo), ui-sans-serif, system-ui, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-xs--line-height: 1.4;
+  --text-sm: clamp(0.875rem, 0.85rem + 0.15vw, 0.9375rem);
+  --text-sm--line-height: 1.5;
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-base--line-height: 1.6;
+  --text-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-lg--line-height: 1.4;
+  --text-xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --text-xl--line-height: 1.2;
+  --text-2xl: clamp(2.5rem, 1.8rem + 3vw, 4.5rem);
+  --text-2xl--line-height: 1.05;
+  --spacing-0: 0;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  --spacing-32: 8rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2.5rem;
+  --radius-full: 9999px;
+  --shadow-hard-sm: 0.25rem 0.25rem 0 0 var(--color-text);
+  --shadow-hard-md: 0.5rem 0.5rem 0 0 var(--color-text);
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 80rem;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+
+:root {
+  --border-width-thin: 1px;
+  --border-width-base: 2px;
+  --border-width-thick: 3px;
+  --layout-container-max: 75rem;
+  --layout-section-padding-y: clamp(4rem, 3rem + 5vw, 8rem);
+  --layout-gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --layout-cover-ratio: 4 / 3;
+  --layout-tap-target: 2.75rem;
+  --layout-icon-sm: 1rem;
+  --layout-icon-md: 1.5rem;
+  --layout-icon-lg: 2.5rem;
+  --layout-line-clamp-card-title: 2;
+  --layout-line-clamp-card-description: 3;
+  --z-base: 0;
+  --z-raised: 10;
+  --z-header: 20;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 600ms;
+}
+
+/* One rule switches all motion off. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

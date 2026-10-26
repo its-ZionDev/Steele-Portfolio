@@ -7,7 +7,44 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   prettier,
-  // Override default ignores of eslint-config-next.
+  {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='style'] Property > Literal.value",
+          message: "No inline style literals. Use a token-backed Tailwind class.",
+        },
+        {
+          selector: "JSXAttribute[name.name='className'] Literal[value=/-\\[/]",
+          message:
+            "No arbitrary Tailwind values like p-[17px]. Add the value to styles/tokens.ts first.",
+        },
+        {
+          selector: "JSXAttribute[name.name='className'] TemplateElement[value.raw=/-\\[/]",
+          message:
+            "No arbitrary Tailwind values like p-[17px]. Add the value to styles/tokens.ts first.",
+        },
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["next/font/*"],
+              message: "Fonts are named only in styles/fonts.ts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // the font loader is the one allowed exception
+    files: ["styles/fonts.ts"],
+    rules: { "no-restricted-imports": "off" },
+  },
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
