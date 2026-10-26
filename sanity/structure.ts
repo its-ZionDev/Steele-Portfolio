@@ -1,5 +1,27 @@
+import { orderableDocumentListDeskItem } from "@sanity/orderable-document-list";
 import type { StructureResolver } from "sanity/structure";
 
-// https://www.sanity.io/docs/structure-builder-cheat-sheet
-export const structure: StructureResolver = (S) =>
-  S.list().title("Content").items(S.documentTypeListItems());
+export const structure: StructureResolver = (S, context) =>
+  S.list()
+    .title("Content")
+    .items([
+      orderableDocumentListDeskItem({
+        type: "category",
+        title: "Categories",
+        S,
+        context,
+      }),
+      S.divider(),
+      S.listItem()
+        .title("Settings")
+        .child(
+          S.list()
+            .title("Settings")
+            .items([
+              S.listItem()
+                .title("Site settings")
+                .id("siteSettings")
+                .child(S.document().schemaType("siteSettings").documentId("siteSettings")),
+            ]),
+        ),
+    ]);
