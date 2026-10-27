@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { tokens } from "../styles/tokens";
+import { deriveBase } from "../styles/derive";
 
 const OUTPUT = "styles/tokens.css";
 
@@ -9,6 +10,21 @@ const root: string[] = [];
 
 // Theme values
 for (const [k, v] of Object.entries(tokens.color)) theme.push(`  --color-${k}: ${v};`);
+for (const [k, v] of Object.entries(tokens.status)) theme.push(`  --color-status-${k}: ${v};`);
+// Derived tones. ink, paper and on-accent are computed here for the default palette.
+for (const [k, v] of Object.entries(deriveBase(tokens.color))) theme.push(`  --color-${k}: ${v};`);
+// The rest are CSS mixes of palette variables, so they follow any palette change automatically.
+const { inkSoft, inkLine, accentTint, accentHover } = tokens.derive;
+theme.push(
+  `  --color-ink-soft: color-mix(in oklch, var(--color-ink) ${100 - inkSoft}%, var(--color-paper));`,
+  `  --color-ink-line: color-mix(in oklch, var(--color-ink) ${100 - inkLine}%, var(--color-paper));`,
+);
+for (const n of [1, 2, 3]) {
+  theme.push(
+    `  --color-accent-${n}-tint: color-mix(in oklch, var(--color-accent-${n}) ${accentTint}%, var(--color-bg));`,
+    `  --color-accent-${n}-hover: color-mix(in oklch, var(--color-accent-${n}) ${100 - accentHover}%, var(--color-ink));`,
+  );
+}
 theme.push(`  --font-sans: ${tokens.font.family};`);
 for (const [k, v] of Object.entries(tokens.font.weight)) theme.push(`  --font-weight-${k}: ${v};`);
 for (const [k, v] of Object.entries(tokens.text)) {

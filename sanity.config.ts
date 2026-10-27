@@ -13,6 +13,7 @@ import { isSingleton } from "./sanity/singletons";
 import { apiVersion, dataset, projectId } from "./sanity/env";
 import { schema } from "./sanity/schemaTypes";
 import { structure } from "./sanity/structure";
+import { themeActions } from "./sanity/actions/themeActions";
 
 export default defineConfig({
   basePath: "/studio",
@@ -37,12 +38,13 @@ export default defineConfig({
         ? prev.filter((option) => !isSingleton(option.templateId))
         : prev,
     // singletons can be edited and published, but not duplicated, deleted or unpublished
-    actions: (input, { schemaType }) =>
-      isSingleton(schemaType)
-        ? input.filter(
-            ({ action }) =>
-              action === "publish" || action === "discardChanges" || action === "restore",
-          )
-        : input,
+    actions: (input, { schemaType }) => {
+      if (!isSingleton(schemaType)) return input;
+      // singletons can be edited and published, but not duplicated, deleted or unpublished
+      const base = input.filter(
+        ({ action }) => action === "publish" || action === "discardChanges" || action === "restore",
+      );
+      return schemaType === "theme" ? [...base, ...themeActions] : base;
+    },
   },
 });

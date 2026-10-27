@@ -4,3 +4,4 @@ public
 package-lock.json
 styles/tokens.css
 sanity.types.ts
+schema.json

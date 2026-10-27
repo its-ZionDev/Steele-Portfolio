@@ -3,15 +3,28 @@ export const FONT_VARIABLE = "--font-exo";
 export const tokens = {
   // Only this group is overridden at runtime by the Sanity theme document.
   color: {
-    bg: "#f6f1e7", // PROVISIONAL
-    surface: "#fffaf0", // PROVISIONAL
-    "surface-alt": "#ece4d3", // PROVISIONAL
-    text: "#1f1b16", // PROVISIONAL
-    "text-muted": "#6b6358", // PROVISIONAL
-    "accent-1": "#e0a526", // gold, PROVISIONAL
-    "accent-2": "#2a9d8f", // teal, PROVISIONAL
-    "accent-3": "#e76f51", // coral, PROVISIONAL
-    border: "#d9cfba", // PROVISIONAL
+    bg: "#e8e3d6",
+    surface: "#e8e3d6",
+    "surface-alt": "#e8e3d6",
+    text: "#1a1a1a",
+    "text-muted": "#8f8576",
+    "accent-1": "#c7a35a",
+    "accent-2": "#2c5f5d",
+    "accent-3": "#c96b4b",
+    border: "#8f8576",
+  },
+
+  status: {
+    available: "#6ed484",
+  },
+
+  // Derived tones: how the site builds extra colors from the palette, so they follow every palette change.
+  // These are mix percentages, tuned by eye against the design.
+  derive: {
+    inkSoft: 10, // % paper mixed into ink: the FAQ panel
+    inkLine: 16, // % paper mixed into ink: the FAQ border
+    accentTint: 28, // % accent mixed into the page background: light tints such as the light teal
+    accentHover: 14, // % ink mixed into an accent: hover state
   },
 
   font: {
@@ -58,8 +71,8 @@ export const tokens = {
 
   // Hard (no blur) shadows. PROVISIONAL colors; the derived ink tone arrives in unit 0.11.
   shadow: {
-    "hard-sm": "0.25rem 0.25rem 0 0 var(--color-text)",
-    "hard-md": "0.5rem 0.5rem 0 0 var(--color-text)",
+    "hard-sm": "0.25rem 0.25rem 0 0 var(--color-ink)",
+    "hard-md": "0.5rem 0.5rem 0 0 var(--color-ink)",
   },
 
   // mobile is below tablet. tablet = 768px, desktop = 1280px.

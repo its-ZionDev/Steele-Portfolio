@@ -45,13 +45,7 @@ const eslintConfig = defineConfig([
     files: ["styles/fonts.ts"],
     rules: { "no-restricted-imports": "off" },
   },
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "sanity.types.ts"]),
 ]);
 
 export default eslintConfig;

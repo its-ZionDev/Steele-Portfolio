@@ -22,6 +22,10 @@ export const structure: StructureResolver = (S, context) =>
                 .title("Site settings")
                 .id("siteSettings")
                 .child(S.document().schemaType("siteSettings").documentId("siteSettings")),
+              S.listItem()
+                .title("Theme")
+                .id("theme")
+                .child(S.document().schemaType("theme").documentId("theme")),
             ]),
         ),
     ]);
