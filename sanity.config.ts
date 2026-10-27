@@ -14,6 +14,8 @@ import { apiVersion, dataset, projectId } from "./sanity/env";
 import { schema } from "./sanity/schemaTypes";
 import { structure } from "./sanity/structure";
 import { themeActions } from "./sanity/actions/themeActions";
+import { presentationTool } from "sanity/presentation";
+import { resolve } from "./sanity/presentation/resolve";
 
 export default defineConfig({
   basePath: "/studio",
@@ -27,8 +29,10 @@ export default defineConfig({
   },
   plugins: [
     structureTool({ structure }),
-    // Vision is for querying with GROQ from inside the Studio
-    // https://www.sanity.io/docs/the-vision-plugin
+    presentationTool({
+      resolve,
+      previewUrl: { previewMode: { enable: "/api/draft-mode/enable" } },
+    }),
     visionTool({ defaultApiVersion: apiVersion }),
   ],
   document: {
