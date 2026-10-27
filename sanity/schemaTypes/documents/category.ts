@@ -1,5 +1,9 @@
 import { defineField, defineType } from "sanity";
 import { orderRankField } from "@sanity/orderable-document-list";
+import { charCounter } from "../../components/CharCounter";
+import { apiVersion } from "../../env";
+
+const MAX_CATEGORIES = 8;
 
 export const category = defineType({
   name: "category",
@@ -12,6 +16,7 @@ export const category = defineType({
       type: "string",
       description: "The filter label and the tag on project cards. Max 20 characters.",
       validation: (rule) => rule.required().max(20),
+      components: { input: charCounter(20) },
     }),
     defineField({
       name: "slug",
@@ -49,9 +54,24 @@ export const category = defineType({
       description:
         "Short text on the contact form stamp. Falls back to the title. Max 12 characters.",
       validation: (rule) => rule.max(12),
+      components: { input: charCounter(12) },
     }),
     orderRankField({ type: "category" }),
   ],
+  validation: (rule) =>
+    rule.custom(async (doc, context) => {
+      const id = (doc as { _id?: string } | undefined)?._id?.replace(/^drafts\./, "");
+      if (!id) return true;
+      const others = await context
+        .getClient({ apiVersion })
+        .fetch<number>(
+          'count(*[_type == "category" && !(_id in path("drafts.**")) && _id != $id])',
+          { id },
+        );
+      return others >= MAX_CATEGORIES
+        ? `There can be at most ${MAX_CATEGORIES} categories. Delete one before publishing this one.`
+        : true;
+    }),
   preview: {
     select: { title: "title", subtitle: "icon" },
   },

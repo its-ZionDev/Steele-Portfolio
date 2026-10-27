@@ -1,4 +1,6 @@
 import { defineField, defineType } from "sanity";
+import { charCounter } from "../../components/CharCounter";
+import { blockOver, IMAGE, warnOver } from "../../lib/uploadRules";
 
 export const imageWithAlt = defineType({
   name: "imageWithAlt",
@@ -10,7 +12,11 @@ export const imageWithAlt = defineType({
       title: "Image",
       type: "image",
       options: { hotspot: true },
-      validation: (rule) => rule.required(),
+      validation: (rule) => [
+        rule.required(),
+        rule.custom(blockOver(IMAGE.block, IMAGE.fix)).error(),
+        rule.custom(warnOver(IMAGE.warn, IMAGE.fix)).warning(),
+      ],
     }),
     defineField({
       name: "decorative",
@@ -34,6 +40,7 @@ export const imageWithAlt = defineType({
           }
           return true;
         }),
+      components: { input: charCounter(150) },
     }),
     defineField({
       name: "caption",
@@ -41,6 +48,7 @@ export const imageWithAlt = defineType({
       type: "string",
       description: "Shown only where the page displays captions. Max 150 characters.",
       validation: (rule) => rule.max(150),
+      components: { input: charCounter(150) },
     }),
   ],
   preview: {

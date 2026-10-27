@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import { charCounter } from "../../components/CharCounter";
 
 export const link = defineType({
   name: "link",
@@ -11,6 +12,7 @@ export const link = defineType({
       type: "string",
       description: "The button or link text. Max 50 characters.",
       validation: (rule) => rule.required().max(50),
+      components: { input: charCounter(50) },
     }),
     defineField({
       name: "url",

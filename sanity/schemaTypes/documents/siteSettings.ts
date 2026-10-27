@@ -1,4 +1,6 @@
 import { defineField, defineType } from "sanity";
+import { charCounter } from "../../components/CharCounter";
+import { CV, onlyPdf, warnOver } from "../../lib/uploadRules";
 
 export const siteSettings = defineType({
   name: "siteSettings",
@@ -12,6 +14,7 @@ export const siteSettings = defineType({
       description:
         "Shown in the header and footer, and as the name after the hero greeting. Max 40 characters.",
       validation: (rule) => rule.required().max(40),
+      components: { input: charCounter(40) },
     }),
     defineField({
       name: "tagline",
@@ -19,6 +22,7 @@ export const siteSettings = defineType({
       type: "string",
       description: "Optional short line under the name in the header. Max 60 characters.",
       validation: (rule) => rule.max(60),
+      components: { input: charCounter(60) },
     }),
     defineField({
       name: "isAvailable",
@@ -34,6 +38,7 @@ export const siteSettings = defineType({
       type: "string",
       description: "For example: Open for new projects. Max 40 characters.",
       validation: (rule) => rule.required().max(40),
+      components: { input: charCounter(40) },
     }),
     defineField({
       name: "unavailableText",
@@ -41,6 +46,7 @@ export const siteSettings = defineType({
       type: "string",
       description: "Shown when the switch above is off. Max 40 characters.",
       validation: (rule) => rule.required().max(40),
+      components: { input: charCounter(40) },
     }),
     defineField({
       name: "contactEmail",
@@ -71,6 +77,10 @@ export const siteSettings = defineType({
       type: "file",
       options: { accept: "application/pdf" },
       description: "PDF only. The Download CV button is hidden when this is empty.",
+      validation: (rule) => [
+        rule.custom(onlyPdf()).error(),
+        rule.custom(warnOver(CV.warn, CV.fix)).warning(),
+      ],
     }),
     defineField({
       name: "copyrightLine",
@@ -79,6 +89,7 @@ export const siteSettings = defineType({
       description: "The site adds the © sign and the current year in front. Max 80 characters.",
       initialValue: "Steele · All rights reserved.",
       validation: (rule) => rule.required().max(80),
+      components: { input: charCounter(80) },
     }),
     defineField({
       name: "seo",
