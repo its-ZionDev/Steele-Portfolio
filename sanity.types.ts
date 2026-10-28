@@ -291,6 +291,21 @@ export type AllSanitySchemaTypes =
   | SanityImageAsset
   | Geopoint;
 
+// Source: app/(site)/dev/components/page.tsx
+// Variable: testImageQuery
+// Query: *[_id == "siteSettings"][0].seo.shareImage{    asset->{ _id, metadata{ lqip, dimensions } },    hotspot,    crop  }
+export type TestImageQueryResult = {
+  asset: {
+    _id: string;
+    metadata: {
+      lqip: string | null;
+      dimensions: SanityImageDimensions | null;
+    } | null;
+  } | null;
+  hotspot: SanityImageHotspot | null;
+  crop: SanityImageCrop | null;
+} | null;
+
 // Source: sanity/lib/queries.ts
 // Variable: siteSettingsQuery
 // Query: *[_id == "siteSettings"][0]{    siteName,    tagline,    isAvailable,    availableText,    unavailableText  }
@@ -343,6 +358,7 @@ export type ThemeQueryResult =
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
+    '\n  *[_id == "siteSettings"][0].seo.shareImage{\n    asset->{ _id, metadata{ lqip, dimensions } },\n    hotspot,\n    crop\n  }\n': TestImageQueryResult;
     '\n  *[_id == "siteSettings"][0]{\n    siteName,\n    tagline,\n    isAvailable,\n    availableText,\n    unavailableText\n  }\n': SiteSettingsQueryResult;
     '\n  *[_id == "theme"][0]{\n    bg,\n    surface,\n    surfaceAlt,\n    text,\n    textMuted,\n    accent1,\n    accent2,\n    accent3,\n    border\n  }\n': ThemeQueryResult;
   }

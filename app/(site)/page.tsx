@@ -1,5 +1,5 @@
-import { siteSettingsQuery } from "@/sanity/lib/queries";
 import { sanityFetch } from "@/sanity/lib/fetch";
+import { siteSettingsQuery } from "@/sanity/lib/queries";
 
 export default async function HomePage() {
   const settings = await sanityFetch({

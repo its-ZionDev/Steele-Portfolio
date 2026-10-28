@@ -30,6 +30,8 @@ for (const [k, v] of Object.entries(tokens.font.weight)) theme.push(`  --font-we
 for (const [k, v] of Object.entries(tokens.text)) {
   theme.push(`  --text-${k}: ${v.size};`);
   theme.push(`  --text-${k}--line-height: ${v.lineHeight};`);
+  if ("weight" in v) theme.push(`  --text-${k}--font-weight: var(--font-weight-${v.weight});`);
+  if ("tracking" in v) theme.push(`  --text-${k}--letter-spacing: ${v.tracking};`);
 }
 for (const [k, v] of Object.entries(tokens.spacing)) theme.push(`  --spacing-${k}: ${v};`);
 for (const [k, v] of Object.entries(tokens.radius)) theme.push(`  --radius-${k}: ${v};`);

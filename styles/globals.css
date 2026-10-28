@@ -7,4 +7,9 @@
     color: var(--color-text);
     font-family: var(--font-sans);
   }
+  body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-medium);
+  }
 }

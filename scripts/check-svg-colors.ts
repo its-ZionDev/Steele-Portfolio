@@ -10,6 +10,8 @@ import { extname, join } from "node:path";
 const ROOTS = ["app", "components", "public"];
 const SKIP = new Set(["node_modules", ".next"]);
 const ALLOWED_PAINT = /^(currentcolor|none|inherit|transparent|url\(.*\)|var\(.*\))$/i;
+const SVG_ELEMENT =
+  /<(svg|path|circle|rect|ellipse|line|polyline|polygon|g|defs|linearGradient|radialGradient|stop|use|symbol|mask|clipPath)[\s>/]/;
 
 type Violation = { file: string; line: number; message: string };
 const violations: Violation[] = [];
@@ -70,9 +72,9 @@ for (const root of ROOTS) {
       checkSvg(file, source, source, 0);
     } else if (ext === ".tsx" || ext === ".jsx") {
       const source = readFileSync(file, "utf8");
-      for (const block of source.matchAll(/<svg[\s\S]*?<\/svg>/g)) {
+      if (SVG_ELEMENT.test(source)) {
         scanned++;
-        checkSvg(file, source, block[0], block.index ?? 0);
+        checkSvg(file, source, source, 0);
       }
     }
   }
@@ -84,4 +86,6 @@ if (violations.length > 0) {
   console.error("\nUse currentColor or a CSS variable such as var(--color-accent-1).\n");
   process.exit(1);
 }
-console.log(`SVG color check passed (${scanned} SVG${scanned === 1 ? "" : "s"} scanned).`);
+console.log(
+  `SVG color check passed (${scanned} SVG source file${scanned === 1 ? "" : "s"} scanned).`,
+);

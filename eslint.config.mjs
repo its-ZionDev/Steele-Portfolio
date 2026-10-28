@@ -26,6 +26,16 @@ const eslintConfig = defineConfig([
           message:
             "No arbitrary Tailwind values like p-[17px]. Add the value to styles/tokens.ts first.",
         },
+        {
+          selector: "CallExpression[callee.name='cn'] Literal[value=/-\\[/]",
+          message:
+            "No arbitrary Tailwind values like p-[17px]. Add the value to styles/tokens.ts first.",
+        },
+        {
+          selector: "CallExpression[callee.name='cn'] TemplateElement[value.raw=/-\\[/]",
+          message:
+            "No arbitrary Tailwind values like p-[17px]. Add the value to styles/tokens.ts first.",
+        },
       ],
       "no-restricted-imports": [
         "error",
@@ -37,6 +47,10 @@ const eslintConfig = defineConfig([
             },
           ],
         },
+      ],
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { ignoreRestSiblings: true, varsIgnorePattern: "^_", argsIgnorePattern: "^_" },
       ],
     },
   },
