@@ -21,7 +21,8 @@
     "check": "npm run format:check && npm run lint && npm run lint:css && npm run check:svg && npm run typecheck",
     "check:tokens": "npm run tokens && git diff --exit-code styles/tokens.css",
     "check:budget": "tsx scripts/check-js-budget.ts",
-    "typegen": "sanity schema extract && sanity typegen generate"
+    "typegen": "sanity schema extract && sanity typegen generate",
+    "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "@sanity/image-url": "^2.1.1",
@@ -36,6 +37,7 @@
     "styled-components": "^6.6.0"
   },
   "devDependencies": {
+    "@sanity/client": "^8.13.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -43,6 +45,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
     "eslint-config-prettier": "^10.1.8",
+    "lexorank": "^1.0.5",
     "prettier": "^3.9.10",
     "stylelint": "^17.16.0",
     "tailwindcss": "^4",

@@ -43,3 +43,6 @@ next-env.d.ts
 
 # generated intermediate for TypeGen
 schema.json
+
+# dataset backups (real content, never commit)
+backups/
