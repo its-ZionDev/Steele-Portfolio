@@ -6,7 +6,6 @@ import { useIsPresentationTool } from "next-sanity/hooks";
 export function PreviewBanner() {
   const insideStudio = useIsPresentationTool();
 
-  // Inside the Studio's own preview pane it is already obvious, and the Studio controls the mode.
   if (insideStudio) return null;
 
   return (
@@ -17,7 +16,7 @@ export function PreviewBanner() {
       <span>Preview mode: you are seeing unpublished content</span>
       <a
         href="/api/draft-mode/disable"
-        className="rounded-full bg-accent-1 px-3 py-1 text-on-accent-1 hover:bg-accent-1-hover"
+        className="rounded-full bg-accent-1 px-3 py-1 text-on-accent-1 hover:bg-accent-1-hover focus-ring-paper"
       >
         Exit preview
       </a>

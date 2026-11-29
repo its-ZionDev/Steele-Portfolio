@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Runs Tailwind v4 on every CSS file through its Turbopack loader (there is no postcss config).
   turbopack: {
     rules: {
       "*.css": {

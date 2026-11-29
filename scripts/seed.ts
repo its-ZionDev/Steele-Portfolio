@@ -2,6 +2,8 @@ import { createClient, type IdentifiedSanityDocumentStub } from "@sanity/client"
 import { LexoRank } from "lexorank";
 
 import { DEFAULT_PALETTE, STARTER_PRESETS } from "../sanity/lib/palette";
+import { tokens } from "../styles/tokens";
+import { plainPng } from "./plain-image";
 
 /**
  * Seeds the documents Studio needs on day one.
@@ -30,6 +32,22 @@ const longText = (n: number) =>
     .padEnd(n, "W");
 const token = process.env.SANITY_API_WRITE_TOKEN;
 
+/** One paragraph of rich text for the intro. A span with marks is highlighted (highlightGold, highlightTeal or highlightCoral). */
+const introBlocks = (spans: { text: string; marks?: string[] }[]) => [
+  {
+    _key: "intro",
+    _type: "block",
+    style: "normal",
+    markDefs: [],
+    children: spans.map((span, i) => ({
+      _key: `span-${i}`,
+      _type: "span",
+      text: span.text,
+      marks: span.marks ?? [],
+    })),
+  },
+];
+
 async function main() {
   process.loadEnvFile(".env.local");
   const id = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? projectId;
@@ -57,10 +75,11 @@ async function main() {
     _type: "siteSettings",
     siteName: "Steele",
     tagline: "",
-    isAvailable: true,
+    availabilityStatus: "available",
     availableText: "Open for new projects",
-    unavailableText: "Fully booked",
-    contactEmail: "hello@example.com", // placeholder: the real address goes in at launch
+    busyText: "Working on a project",
+    bookedText: "Fully booked",
+    contactEmail: "hello@example.com",
     socialLinks: [],
     copyrightLine: "Steele · All rights reserved.",
   };
@@ -108,14 +127,125 @@ async function main() {
     console.log(`  ensured category-${category.slug}`);
   }
 
+  // Hero: seeded after the categories, because the role tags reference them
+  const categoryRef = (slug: string) => ({
+    _type: "reference" as const,
+    _ref: `category-${slug}`,
+  });
+
+  // Placeholder photo for the hero frame, a plain 15:16 image in a palette color.
+  // Steele replaces it in Studio. Sanity de-duplicates identical uploads, so running
+  // the seed again does not pile up copies.
+  const placeholder = await client.assets.upload(
+    "image",
+    plainPng(600, 640, tokens.color["text-muted"]),
+    { filename: "hero-placeholder.png", contentType: "image/png" },
+  );
+  const heroMedia = {
+    _type: "imageWithAlt" as const,
+    image: {
+      _type: "image" as const,
+      asset: { _type: "reference" as const, _ref: placeholder._id },
+    },
+    decorative: false,
+    alt: "Placeholder for the hero photo",
+  };
+
+  // Keep a photo that has already been uploaded, so --reset and --test-content never throw it away
+  const existing = await client.fetch<{ heroMedia?: typeof heroMedia } | null>(
+    `*[_id == "hero"][0]{ heroMedia }`,
+  );
+  const currentMedia = existing?.heroMedia ?? heroMedia;
+
+  // Placeholder tickets for the card under the hero panel (Phase 1C). Reuses the placeholder photo.
+  const ticketMedia = { ...heroMedia, alt: "Placeholder for the ticket picture" };
+  const ticketBody =
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas at dui ut neque malesuada mattis. Phasellus volutpat cursus tellus vel tempor.";
+  const tickets = [
+    {
+      _key: "ticket-1",
+      _type: "ticket",
+      heading: "Kickoff & Coffee Chats",
+      body: ticketBody,
+      media: ticketMedia,
+    },
+    {
+      _key: "ticket-2",
+      _type: "ticket",
+      heading: "Planning the Edit",
+      body: ticketBody,
+      media: ticketMedia,
+    },
+    {
+      _key: "ticket-3",
+      _type: "ticket",
+      heading: "Making and Mixing",
+      body: ticketBody,
+      media: ticketMedia,
+    },
+    {
+      _key: "ticket-4",
+      _type: "ticket",
+      heading: "Review and Delivery",
+      body: ticketBody,
+      media: ticketMedia,
+    },
+  ];
+
+  // The transcript panel next to the monitor (Phase 1B)
+  const transcript = {
+    speakerName: "Austen Steele",
+    statement: "I like projects with a clear point of view.",
+    replyTime: "[Reply time]",
+    turnaround: "[Turnaround]",
+    tools: "[Software]",
+  };
+
+  const hero = {
+    _id: "hero",
+    _type: "hero",
+    greeting: "Hey I'm",
+    roleLine: "Multimedia Editor",
+    introRich: introBlocks([
+      { text: "My name is Austen Steele. I am a 23-year-old " },
+      { text: "multimedia editor", marks: ["highlightGold"] },
+      { text: " with experience in various forms of written and visual media." },
+    ]),
+    roleTags: [
+      { _key: "tag-composer", _type: "roleTag", label: "Composer", category: categoryRef("music") },
+      { _key: "tag-editor", _type: "roleTag", label: "Editor", category: categoryRef("video") },
+      { _key: "tag-writer", _type: "roleTag", label: "Writer", category: categoryRef("novel") },
+      { _key: "tag-voice", _type: "roleTag", label: "Voice Actor", category: categoryRef("voice") },
+    ],
+    heroMedia: currentMedia,
+    tickets,
+    ...transcript,
+  };
+
+  if (reset) {
+    await client.createOrReplace(hero);
+    console.log("  reset   hero");
+  } else {
+    await client.createIfNotExists(hero);
+    console.log("  ensured hero");
+  }
+
+  // createIfNotExists never changes a document that already exists, so an existing hero
+  // without a photo or transcript fields gets them here. Fields already filled in are kept.
+  await client
+    .patch("hero")
+    .setIfMissing({ heroMedia, tickets, ...transcript })
+    .commit();
+  console.log("  ensured hero photo and transcript fields");
+
   if (testContent) {
     // Every text field filled to its limit (see the schema document)
     await client.createOrReplace({
       ...siteSettings,
       siteName: longText(40),
       tagline: longText(60),
-      availableText: longText(40),
-      unavailableText: longText(40),
+      busyText: longText(40),
+      bookedText: longText(40),
       copyrightLine: longText(80),
     });
     console.log("  filled  siteSettings to its limits");
@@ -134,6 +264,34 @@ async function main() {
       });
       console.log(`  filled  category-test-${n}`);
     }
+
+    const testIntro = longText(125);
+    await client.createOrReplace({
+      ...hero,
+      greeting: longText(20),
+      roleLine: longText(40),
+      introRich: introBlocks([
+        { text: testIntro.slice(0, 40) },
+        { text: testIntro.slice(40, 66), marks: ["highlightGold"] },
+        { text: testIntro.slice(66, 92), marks: ["highlightTeal"] },
+        { text: testIntro.slice(92), marks: ["highlightCoral"] },
+      ]),
+      speakerName: longText(20),
+      statement: longText(45),
+      thirdLine: longText(45),
+      replyTime: longText(14),
+      turnaround: longText(14),
+      tools: longText(14),
+      roleTags: hero.roleTags.map((tag) => ({ ...tag, label: longText(20) })),
+      heroMedia: { ...currentMedia, alt: longText(150) },
+      tickets: tickets.map((ticket) => ({
+        ...ticket,
+        heading: longText(60),
+        body: longText(150),
+        media: { ...ticketMedia, alt: longText(150) },
+      })),
+    });
+    console.log("  filled  hero to its limits");
   }
 
   console.log("Done.");

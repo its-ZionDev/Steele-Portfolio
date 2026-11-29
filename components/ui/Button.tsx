@@ -18,7 +18,7 @@ const BASE = [
   "inline-flex items-center justify-center gap-2 rounded-full text-center text-xs uppercase",
   "border-(length:--border-width-base) border-ink",
   "transition-all duration-(--duration-fast) ease-standard hover:shadow-hard-sm",
-  "focus-visible:outline-(length:--border-width-thick) focus-visible:outline-offset-(--spacing-1) focus-visible:outline-text",
+  "focus-ring",
   "disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-alt disabled:text-text-muted disabled:shadow-none",
 ].join(" ");
 

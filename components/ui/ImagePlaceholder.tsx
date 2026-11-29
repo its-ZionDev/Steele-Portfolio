@@ -1,6 +1,5 @@
+import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
-
-import { Icon } from "./Icon";
 
 type ImagePlaceholderProps = {
   /** "cover" gives it the 4:3 shape. "fill" makes it stretch to whatever frame contains it. */

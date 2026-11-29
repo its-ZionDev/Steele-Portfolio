@@ -17,10 +17,6 @@ type CardProps = {
   children: ReactNode;
 };
 
-/**
- * A rounded panel with a thick outline. `min-w-0` lets it shrink inside flex and grid rows,
- * and `overflow-hidden` keeps anything inside from spilling out, so no content can break the layout.
- */
 export function Card({
   as: Tag = "div",
   tone = "surface",
@@ -49,7 +45,7 @@ type CardTitleProps = {
   children: ReactNode;
 };
 
-/** Card title: clamped to the token line count, with long words wrapping. */
+/** Card title */
 export function CardTitle({ level = 3, className, children }: CardTitleProps) {
   const Tag = `h${level}` as const;
   return (
@@ -69,7 +65,7 @@ type CardDescriptionProps = {
   children: ReactNode;
 };
 
-/** Card description: clamped to the token line count, with long words wrapping. */
+/** Card description */
 export function CardDescription({ className, children }: CardDescriptionProps) {
   return (
     <p

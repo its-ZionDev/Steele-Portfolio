@@ -1,0 +1,5 @@
+{
+  "entry": ["scripts/*.ts", "migrations/**/index.ts"],
+  "ignore": ["sanity.types.ts", "lib/age.ts", "sanity/lib/uploadRules.ts"],
+  "ignoreExportsUsedInFile": true
+}

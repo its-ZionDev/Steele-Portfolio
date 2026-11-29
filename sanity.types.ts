@@ -70,7 +70,7 @@ export type Seo = {
 
 export type SocialLink = {
   _type: "socialLink";
-  platform?: "video" | "music" | "writing" | "link";
+  platform?: "youtube" | "instagram" | "x" | "tiktok" | "discord" | "link";
   url?: string;
 };
 
@@ -94,20 +94,56 @@ export type ImageWithAlt = {
   caption?: string;
 };
 
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
+export type CategoryReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "category";
 };
 
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
+export type Hero = {
+  _id: string;
+  _type: "hero";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  greeting?: string;
+  roleLine?: string;
+  roleTags?: Array<{
+    label?: string;
+    category?: CategoryReference;
+    _type: "roleTag";
+    _key: string;
+  }>;
+  heroMedia?: ImageWithAlt;
+  speakerName?: string;
+  speakerAvatar?: ImageWithAlt;
+  introRich?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal";
+    listItem?: never;
+    markDefs?: null;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  statement?: string;
+  thirdLine?: string;
+  replyTime?: string;
+  turnaround?: string;
+  tools?: string;
+  tickets?: Array<{
+    heading?: string;
+    body?: string;
+    media?: ImageWithAlt;
+    _type: "ticket";
+    _key: string;
+  }>;
 };
 
 export type Category = {
@@ -154,9 +190,11 @@ export type SiteSettings = {
   _rev: string;
   siteName?: string;
   tagline?: string;
-  isAvailable?: boolean;
+  logo?: ImageWithAlt;
+  availabilityStatus?: "available" | "busy" | "booked";
   availableText?: string;
-  unavailableText?: string;
+  busyText?: string;
+  bookedText?: string;
   contactEmail?: string;
   socialLinks?: Array<
     {
@@ -170,6 +208,22 @@ export type SiteSettings = {
   };
   copyrightLine?: string;
   seo?: Seo;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -276,12 +330,14 @@ export type AllSanitySchemaTypes =
   | SocialLink
   | Link
   | ImageWithAlt
-  | SanityImageCrop
-  | SanityImageHotspot
+  | CategoryReference
+  | Hero
   | Category
   | Slug
   | SanityFileAssetReference
   | SiteSettings
+  | SanityImageCrop
+  | SanityImageHotspot
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -308,21 +364,23 @@ export type TestImageQueryResult = {
 
 // Source: sanity/lib/queries.ts
 // Variable: siteSettingsQuery
-// Query: *[_id == "siteSettings"][0]{    siteName,    tagline,    isAvailable,    availableText,    unavailableText  }
+// Query: *[_id == "siteSettings"][0]{    siteName,    tagline,    availabilityStatus,    availableText,    busyText,    bookedText  }
 export type SiteSettingsQueryResult =
   | {
       siteName: null;
       tagline: null;
-      isAvailable: null;
+      availabilityStatus: null;
       availableText: null;
-      unavailableText: null;
+      busyText: null;
+      bookedText: null;
     }
   | {
       siteName: string | null;
       tagline: string | null;
-      isAvailable: boolean | null;
+      availabilityStatus: "available" | "booked" | "busy" | null;
       availableText: string | null;
-      unavailableText: string | null;
+      busyText: string | null;
+      bookedText: string | null;
     }
   | null;
 
@@ -354,12 +412,170 @@ export type ThemeQueryResult =
     }
   | null;
 
+// Source: sanity/lib/queries.ts
+// Variable: headerHeroQuery
+// Query: {    "settings": *[_id == "siteSettings"][0]{      siteName,      tagline,      contactEmail,      "logo": logo{        alt,        decorative,        "image": image{          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },          hotspot,          crop        }      },      "socialLinks": socialLinks[0...3]{ _key, platform, url },      availabilityStatus,      availableText,      busyText,      bookedText    },    "hero": *[_id == "hero"][0]{      greeting,      introRich,      speakerName,      statement,      thirdLine,      speakerAvatar{        alt,        decorative,        "image": image{          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },          hotspot,          crop        }      },      replyTime,      turnaround,      tools,      "roleTags": roleTags[]{        _key,        label,        "category": category->{ title, "slug": slug.current }      },      "tickets": tickets[]{        _key,        heading,        body,        "media": media{          alt,          decorative,          "image": image{            asset->{ _id, metadata{ lqip, dimensions{ width, height } } },            hotspot,            crop          }        }      },      heroMedia{        alt,        decorative,        "image": image{          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },          hotspot,          crop        }      }    }  }
+export type HeaderHeroQueryResult = {
+  settings:
+    | {
+        siteName: null;
+        tagline: null;
+        contactEmail: null;
+        logo: null;
+        socialLinks: null;
+        availabilityStatus: null;
+        availableText: null;
+        busyText: null;
+        bookedText: null;
+      }
+    | {
+        siteName: string | null;
+        tagline: string | null;
+        contactEmail: string | null;
+        logo: {
+          alt: string | null;
+          decorative: boolean | null;
+          image: {
+            asset: {
+              _id: string;
+              metadata: {
+                lqip: string | null;
+                dimensions: {
+                  width: number | null;
+                  height: number | null;
+                } | null;
+              } | null;
+            } | null;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+          } | null;
+        } | null;
+        socialLinks: Array<{
+          _key: string;
+          platform: "discord" | "instagram" | "link" | "tiktok" | "x" | "youtube" | null;
+          url: string | null;
+        }> | null;
+        availabilityStatus: "available" | "booked" | "busy" | null;
+        availableText: string | null;
+        busyText: string | null;
+        bookedText: string | null;
+      }
+    | null;
+  hero:
+    | {
+        greeting: null;
+        introRich: null;
+        speakerName: null;
+        statement: null;
+        thirdLine: null;
+        speakerAvatar: null;
+        replyTime: null;
+        turnaround: null;
+        tools: null;
+        roleTags: null;
+        tickets: null;
+        heroMedia: null;
+      }
+    | {
+        greeting: string | null;
+        introRich: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?: "normal";
+          listItem?: never;
+          markDefs?: null;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }> | null;
+        speakerName: string | null;
+        statement: string | null;
+        thirdLine: string | null;
+        speakerAvatar: {
+          alt: string | null;
+          decorative: boolean | null;
+          image: {
+            asset: {
+              _id: string;
+              metadata: {
+                lqip: string | null;
+                dimensions: {
+                  width: number | null;
+                  height: number | null;
+                } | null;
+              } | null;
+            } | null;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+          } | null;
+        } | null;
+        replyTime: string | null;
+        turnaround: string | null;
+        tools: string | null;
+        roleTags: Array<{
+          _key: string;
+          label: string | null;
+          category: {
+            title: string | null;
+            slug: string | null;
+          } | null;
+        }> | null;
+        tickets: Array<{
+          _key: string;
+          heading: string | null;
+          body: string | null;
+          media: {
+            alt: string | null;
+            decorative: boolean | null;
+            image: {
+              asset: {
+                _id: string;
+                metadata: {
+                  lqip: string | null;
+                  dimensions: {
+                    width: number | null;
+                    height: number | null;
+                  } | null;
+                } | null;
+              } | null;
+              hotspot: SanityImageHotspot | null;
+              crop: SanityImageCrop | null;
+            } | null;
+          } | null;
+        }> | null;
+        heroMedia: {
+          alt: string | null;
+          decorative: boolean | null;
+          image: {
+            asset: {
+              _id: string;
+              metadata: {
+                lqip: string | null;
+                dimensions: {
+                  width: number | null;
+                  height: number | null;
+                } | null;
+              } | null;
+            } | null;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+          } | null;
+        } | null;
+      }
+    | null;
+};
+
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
     '\n  *[_id == "siteSettings"][0].seo.shareImage{\n    asset->{ _id, metadata{ lqip, dimensions } },\n    hotspot,\n    crop\n  }\n': TestImageQueryResult;
-    '\n  *[_id == "siteSettings"][0]{\n    siteName,\n    tagline,\n    isAvailable,\n    availableText,\n    unavailableText\n  }\n': SiteSettingsQueryResult;
+    '\n  *[_id == "siteSettings"][0]{\n    siteName,\n    tagline,\n    availabilityStatus,\n    availableText,\n    busyText,\n    bookedText\n  }\n': SiteSettingsQueryResult;
     '\n  *[_id == "theme"][0]{\n    bg,\n    surface,\n    surfaceAlt,\n    text,\n    textMuted,\n    accent1,\n    accent2,\n    accent3,\n    border\n  }\n': ThemeQueryResult;
+    '\n  {\n    "settings": *[_id == "siteSettings"][0]{\n      siteName,\n      tagline,\n      contactEmail,\n      "logo": logo{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      "socialLinks": socialLinks[0...3]{ _key, platform, url },\n      availabilityStatus,\n      availableText,\n      busyText,\n      bookedText\n    },\n    "hero": *[_id == "hero"][0]{\n      greeting,\n      introRich,\n      speakerName,\n      statement,\n      thirdLine,\n      speakerAvatar{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      replyTime,\n      turnaround,\n      tools,\n      "roleTags": roleTags[]{\n        _key,\n        label,\n        "category": category->{ title, "slug": slug.current }\n      },\n      "tickets": tickets[]{\n        _key,\n        heading,\n        body,\n        "media": media{\n          alt,\n          decorative,\n          "image": image{\n            asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n            hotspot,\n            crop\n          }\n        }\n      },\n      heroMedia{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      }\n    }\n  }\n': HeaderHeroQueryResult;
   }
 }

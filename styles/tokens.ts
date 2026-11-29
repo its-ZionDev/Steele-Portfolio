@@ -1,4 +1,5 @@
-export const FONT_VARIABLE = "--font-exo";
+/** The CSS variable that holds the Exo font. Must match `variable` in styles/fonts.ts. */
+const FONT_VARIABLE = "--font-exo";
 
 export const tokens = {
   // Only this group is overridden at runtime by the Sanity theme document.
@@ -16,13 +17,15 @@ export const tokens = {
 
   status: {
     available: "#6ed484",
+    busy: "#f2c14e",
+    booked: "#e5534b",
   },
 
   // Derived tones: how the site builds extra colors from the palette, so they follow every palette change.
   // These are mix percentages, tuned by eye against the design.
   derive: {
-    inkSoft: 10, // % paper mixed into ink: the FAQ panel
-    inkLine: 16, // % paper mixed into ink: the FAQ border
+    inkSoft: 10, // % paper mixed into ink: the lighter ink of panels, clips and the status bar
+    inkLine: 24, // % paper mixed into ink: borders and dividers on ink
     accentTint: 28, // % accent mixed into the page background: light tints such as the light teal
     accentHover: 14, // % ink mixed into an accent: hover state
   },
@@ -33,28 +36,63 @@ export const tokens = {
   },
 
   // Each entry is a complete text style: size, line height, and optionally weight and tracking.
-  // xs, sm, base and the two hero styles come from the tablet design.
-  // lg, xl and 2xl are PROVISIONAL until the section heading sizes are read from the design.
+  // xl and 2xl are placeholders until the section headings are built.
   text: {
+    // General
     xs: { size: "0.75rem", lineHeight: "1.45", weight: "bold", tracking: "0.05em" },
     sm: { size: "0.875rem", lineHeight: "1.45", weight: "medium" },
     base: { size: "1rem", lineHeight: "1.45", weight: "medium" },
     lg: { size: "clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem)", lineHeight: "1.4" },
     xl: { size: "clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem)", lineHeight: "1.2" },
     "2xl": { size: "clamp(2.5rem, 1.8rem + 3vw, 4.5rem)", lineHeight: "1.05" },
-    // Hero sizes: the max is the tablet size, the min and the vw are PROVISIONAL for mobile.
-    "hero-greeting": {
-      size: "clamp(3rem, 11.2vw, 5.375rem)",
+
+    // Header
+    "header-name": { size: "1.125rem", lineHeight: "normal", weight: "bold", tracking: "0.05em" },
+    "header-tagline": {
+      size: "0.875rem",
+      lineHeight: "normal",
+      weight: "medium",
+      tracking: "0.05em",
+    },
+    badge: { size: "0.75rem", lineHeight: "1.45", weight: "medium", tracking: "0.05em" },
+
+    // Hero timeline
+    "timeline-name": {
+      size: "min(calc(var(--layout-timeline-row-v1) * 0.82), 18vw)",
       lineHeight: "1",
       weight: "extrabold",
       tracking: "-0.03em",
     },
-    "hero-name": {
-      size: "clamp(4.5rem, 18vw, 8.625rem)",
+    "timeline-clip": {
+      size: "clamp(0.875rem, 2.4vw, 1.5rem)",
       lineHeight: "1",
       weight: "extrabold",
-      tracking: "-0.03em",
+      tracking: "-0.02em",
     },
+    "timeline-greeting": { size: "0.875rem", lineHeight: "1.1", weight: "bold" },
+    "timeline-label": { size: "0.75rem", lineHeight: "1.1", weight: "medium" },
+    "timeline-pill": { size: "0.75rem", lineHeight: "1", weight: "bold", tracking: "0.02em" },
+    "timeline-badge": { size: "clamp(0.6875rem, 1.8vw, 1rem)", lineHeight: "1", weight: "bold" },
+    "timeline-tag": { size: "0.625rem", lineHeight: "1", weight: "medium", tracking: "0.16em" },
+    "timeline-meta": { size: "0.75rem", lineHeight: "1.45", weight: "medium", tracking: "0.025em" }, // filenames, track IDs and the control bar
+
+    // Monitor
+    rec: { size: "0.75rem", lineHeight: "1.35", weight: "bold", tracking: "0.08em" },
+    timecode: { size: "0.75rem", lineHeight: "1.35", weight: "semibold", tracking: "0.05em" },
+    "readout-label": { size: "0.625rem", lineHeight: "1.2", weight: "medium", tracking: "0.12em" },
+    "readout-value": { size: "0.875rem", lineHeight: "1.2", weight: "semibold" },
+    "readout-file": { size: "0.75rem", lineHeight: "1.35", weight: "regular" },
+
+    // Transcript
+    "speaker-name": { size: "1rem", lineHeight: "1.2", weight: "bold" },
+    "transcript-line": { size: "1.125rem", lineHeight: "1.4", weight: "medium" },
+    "transcript-stamp": {
+      size: "0.75rem",
+      lineHeight: "1.2",
+      weight: "medium",
+      tracking: "0.05em",
+    },
+    "transcript-detail": { size: "1rem", lineHeight: "1.3", weight: "medium" },
   },
 
   spacing: {
@@ -80,20 +118,22 @@ export const tokens = {
     lg: "1.5rem",
     xl: "2.5rem",
     full: "9999px",
+    bar: "1.25rem",
   },
 
   borderWidth: { thin: "1px", base: "2px", thick: "3px" },
 
-  // Hard (no blur) shadows. PROVISIONAL colors; the derived ink tone arrives in unit 0.11.
+  // Hard (no blur) shadows in the ink color.
   shadow: {
     "hard-sm": "0.25rem 0.25rem 0 0 var(--color-ink)",
     "hard-md": "0.5rem 0.5rem 0 0 var(--color-ink)",
   },
 
-  // mobile is below tablet. tablet = 768px, desktop = 1280px.
-  breakpoint: { tablet: "48rem", desktop: "80rem" },
+  // roomy = 500px (wide phones), tablet = 744px, desktop = 1280px. Mobile is below tablet.
+  breakpoint: { roomy: "31.25rem", tablet: "46.5rem", desktop: "80rem" },
 
   layout: {
+    // General
     containerMax: "75rem",
     sectionPaddingY: "clamp(4rem, 3rem + 5vw, 8rem)",
     gutter: "clamp(1rem, 0.5rem + 2.5vw, 2.5rem)",
@@ -104,12 +144,213 @@ export const tokens = {
     iconLg: "2.5rem",
     lineClampCardTitle: "2",
     lineClampCardDescription: "3",
+
+    // Header and menu
+    headerHeight: "5.625rem",
+    headerHeightMobile: "4.375rem",
+    statusBarHeight: "3rem",
+    logoSize: "3.125rem",
+    taglineCoral: "40%", // how much of the coral the tagline keeps. The rest is ink, so it reads on the gold header
+    badgeHeight: "2.1875rem",
+    badgeDot: "0.9375rem",
+    badgeDotShift: "-0.0625rem", // how far the status dot is nudged down to line up with the text
+    socialButtonSize: "2.1875rem",
+    socialButtonSizeSm: "clamp(1.75rem, 8.5vw, 2rem)",
+    menuBarLong: "2.5rem",
+    menuBarShort: "1.5625rem",
+    menuBarShift: "0.3125rem",
+    menuPanelPad: "1.5rem", // space above and below the nav links in the open menu (tablet and up)
+    menuPanelLift: "7%", // how much lighter than the page ink the open menu panel is
+    menuShadow: "0 0.75rem 1.5rem color-mix(in oklch, black 55%, transparent)", // the soft shadow under the open menu panel and the status bar
+    menuShadowRoom: "2.5rem", // spare room under the panel so its shadow is not cut off
+    heroTop: "calc(var(--layout-menu-panel-pad) * 2 + var(--layout-tap-target))", // the space the open menu fills under the header, where the hero starts (tablet and up)
+
+    // Hero timeline: frame and rows
+    timelineHeaderWidth: "clamp(1.5rem, 4.8vw, 3.125rem)",
+    timelineGutter: "1rem",
+    timelineRowGap: "0.5rem",
+    timelineRowV3: "clamp(2.375rem, 5.75vw, 3.75rem)",
+    timelineRowV2: "clamp(3.25rem, 7.2vw, 4.75rem)",
+    timelineRowV1: "clamp(6.25rem, 18.1vw, 11.875rem)",
+    timelineRowA1: "clamp(3rem, 7.2vw, 4.75rem)",
+    timelineRowA2: "clamp(3rem, 7.2vw, 4.75rem)",
+    timelineFade: "8%", // how much of each lane edge fades out
+    timelineTrackDot: "0.5rem",
+
+    // Hero timeline: ruler
+    timelineSeconds: "10", // length of one lap of the playhead
+    timelineTicksPerSecond: "5",
+    timelineRulerHeight: "2.5rem",
+    timelineRulerGap: "0.5rem", // extra space between the ruler and the first lane
+    timelineTickLong: "1rem",
+    timelineTickShort: "0.5rem",
+    timelineTickWidth: "0.09375rem",
+    timelineMarkerWidth: "0.625rem",
+    timelineMarkerHeight: "0.875rem",
+    timelineMarkerNotch: "0.25rem",
+    timelineMarkerShare: "0.6", // how much of the gap between two ticks a flag fills (never wider than timelineMarkerWidth)
+    timelinePinWidth: "0.5rem", // the phone ruler marker, a small triangle pointing down
+    timelinePinHeight: "0.4375rem",
+    timelinePinDip: "0.125rem", // how far the triangle's tip dips below the top of the short ticks, into the gap
+
+    // Hero timeline: clip slots, as a share of the lane (from where it starts, span how wide it is)
+    timelineEditorFromPhone: "0.12",
+    timelineEditorSpanPhone: "0.78",
+    timelineEditorFromTablet: "0.16",
+    timelineEditorSpanTablet: "0.62",
+    timelineEditorFromDesktop: "0.194", // from the tablet design
+    timelineEditorSpanDesktop: "0.479",
+    timelineSlotV3From: "0.206", // from the tablet design
+    timelineSlotV3Span: "0.408",
+    timelineSlotV1From: "0.146",
+    timelineSlotV1Span: "0.757",
+    timelineSlotA1From: "0.41",
+    timelineSlotA1Span: "0.59",
+    timelineSlotA2From: "0.218",
+    timelineSlotA2Span: "0.649",
+
+    // Hero timeline: clips in general
+    timelineClipPadding: "0.5rem", // inner padding of the clips on a phone
+    timelineClipPaddingTablet: "1rem", // inner padding of the clips from tablet width up
+    timelineClipTitleGap: "0.75rem", // space between a clip title and what sits beside it
+    timelineClipGap: "0.5rem", // the gap between a real clip and the filler clips beside it
+    timelineClipRadius: "clamp(0.5rem, 1.6vw, 0.75rem)", // the corner radius of every clip: 8px on a phone, 12px from tablet width up
+    timelineTextShift: "-0.04em", // pulls big clip text left to cancel the font's side spacing
+    timelineGhostText: "70%", // how much of the muted text color the filler clip filenames keep
+
+    // Hero timeline: name clip (V1)
+    timelineNameGap: "1rem", // space between the greeting and the name
+    timelineGreetingText: "80%", // how much of the paper color the greeting keeps
+    timelineHopHeight: "0.12", // how high a letter hops, as a share of its own height
+    timelineEchoStroke: "0.09375rem", // the line width of the outlined echo behind a hopping letter
+    timelineEchoUnit: "1em", // the unit the echo's drift is measured in: the font size of the letter it trails
+
+    // Hero timeline: Writer clip (V3)
+    timelineBadge: "clamp(1.5rem, 3.6vw, 2.25rem)",
+    timelineBadgeRadius: "calc(var(--layout-timeline-badge) * 0.22)", // the Aa badge's corner radius, in proportion to its size
+    timelineSquiggleHeight: "clamp(0.25rem, 0.8vw, 0.375rem)", // the spell-check squiggle under the title
+    timelineSquiggleGap: "0.1875rem", // space between the title and the squiggle
+
+    // Hero timeline: Editor clip (V2)
+    timelineEditorPanelPad: "0.75rem", // padding on both sides of the dark panel
+    timelineSprocketSize: "clamp(0.25rem, 0.8vw, 0.5rem)", // one square on the film edge
+    timelineSprocketPitch: "clamp(0.5rem, 1.6vw, 1rem)", // space one square takes, the square plus its gap
+    timelineSprocketStrip: "clamp(0.4375rem, 1.1vw, 0.75rem)", // height of the strip that holds the squares
+    timelinePlaySize: "clamp(1.125rem, 4vw, 2.25rem)", // the play button
+    timelinePlayOnScale: "1.1", // how much the play button grows while the playhead is over the clip
+    timelineFrameGap: "0.25rem", // space between the panel and the frames
+    timelineFrameMin: "2.5rem", // the narrowest a frame gets before the clip cuts it
+    timelineCutGap: "0.125rem", // the dark gap of a cut in a frame
+    timelineCutSlide: "0.5rem", // how far the new half of a cut frame slides in from
+
+    // Hero timeline: Composer clip (A1)
+    timelineKeyWidth: "clamp(0.875rem, 2.6vw, 1.375rem)", // one white key
+    timelineKeyGap: "0.125rem", // space between white keys
+    timelineBlackKeyWidth: "calc(var(--layout-timeline-key-width) * 0.62)",
+    timelineBlackKeyRatio: "0.6", // black key height as a share of the white key height
+    timelineKeyPressDrop: "0.08", // how much a pressed key shortens, as a share of its height
+    timelineKeysLift: "0.125rem", // how far the keys sit above the bottom of the clip on a phone
+    timelineKeyLead: "0.5rem", // how far ahead of the playhead a key starts to press (must stay in rem)
+    timelineKeyTrail: "3rem", // how long a key takes to release behind the playhead (must stay in rem)
+
+    // Hero timeline: Voice Actor clip (A2)
+    timelineBarWidth: "0.1875rem", // width of one waveform bar
+    timelineBarPitch: "0.3125rem", // space one bar takes, the bar plus its gap
+    timelineBarRest: "0.6", // how bright a bar is at rest, from 0 to 1. Near the playhead it rises to 1
+    timelineReactReach: "5rem", // how far from the playhead the bars start reacting (must stay in rem)
+
+    // Hero timeline: playhead and controls
+    timelinePlayheadWidth: "0.125rem",
+    timelinePillWidth: "3.5rem", // the time pill above the ruler
+    timelinePillHeight: "1.5rem",
+    timelinePillEdgeGap: "0.25rem", // the least space between the time pill and the screen edge, at 00:00 and at the end of the lap
+    timelinePillOverhang:
+      "max(0rem, calc(var(--layout-timeline-pill-width) / 2 + var(--layout-timeline-pill-edge-gap) - var(--layout-gutter)))", // extra space on each side of the lanes on a phone, so the whole pill stays on screen
+    timelineButtonHit: "2.5rem", // the tap area of each control button
+    timelineButtonPlay: "1.75rem", // the gold circle of the play button
+    timelineButtonIcon: "0.875rem", // the icon inside the buttons
+
+    // Hero panel (monitor, transcript and recent works)
+    heroPanelGap: "clamp(2rem, 1.2rem + 3vw, 3.75rem)", // space between the timeline and the panel
+    panelLine: "1px", // the thin divider lines and the outer border
+    panelTabLine: "2px", // the gold underline under each panel title
+    panelHeadHeight: "2.625rem", // height of the title row of each cell
+    panelPad: "1rem", // padding inside each cell
+    panelColsTablet: "clamp(15rem, 33%, 16.875rem) minmax(0, 1fr)", // tablet: monitor (a third of the panel, between 240 and 270px), then transcript (recent works goes below, full width)
+    panelColsDesktop: "20rem minmax(0, 1fr) 20.625rem", // desktop: monitor, transcript, recent works
+    dashLength: "0.25rem", // length of one dash in the dashed row dividers
+    dashGap: "0.5rem", // space between two dashes
+    detailTint: "55%", // how much of the palette's teal the detail values keep. The rest is cream, so they stay readable on the dark panel
+
+    // Monitor
+    heroCardRatio: "15 / 16", // the frame at its smallest
+    heroCardMaxHeight: "calc(100cqw * 3 / 2)", // the tallest the frame grows on tablet, as a share of its own width (3/2 = a 2:3 shape)
+    monitorFrame: "clamp(14rem, 40%, 20rem)", // the frame's width when it sits beside its readouts (wide phones, foldables, small tablets): 40% of the cell, between 224 and 320px
+    readoutCols: "repeat(4, minmax(min-content, 1fr))", // the camera readout strip: four equal cells that never get narrower than their label
+    recInset: "2rem", // distance of the REC label, battery and timecode from the frame edge
+    recDot: "0.625rem",
+    bracketLength: "1.875rem",
+    bracketThickness: "0.25rem",
+    bracketInset: "0.875rem",
+    batteryWidth: "1.5rem",
+    batteryHeight: "0.75rem",
+    timecodeFps: "30", // frames per second of the timecode readouts
+    crtLineGap: "2px", // clear space between scanlines
+    crtLineThickness: "2px", // thickness of each dark line
+    crtLineStrength: "60%", // how dark the lines are (higher = stronger)
+
+    // Transcript
+    avatarSize: "2.25rem", // the round initials badge next to the speaker name
+    transcriptStamp: "clamp(3.25rem, 2.5rem + 1.5vw, 4.125rem)", // width of the timestamp column
+    cursorWidth: "0.125rem", // the blinking cursor after the last line
+    cursorHeight: "1em",
+
+    // Recent works
+    workCardRatio: "1 / 1",
+    worksMinHeight: "100cqw", // the shortest the grid gets on desktop: two square cards, as wide as the cell
+    worksMaxHeight: "calc(100cqw * 1.6)", // the tallest it gets on desktop (cards up to about 1:1.6), so a very tall cell does not stretch the cards into thin strips
+
+    // Ticket card
+    ticketScallop: "clamp(1.75rem, 5vw, 2.75rem)", // diameter of one scallop on the gold band's top and bottom edge
+    ticketBandPad: "clamp(5rem, 10vw, 8rem)", // gold space between the scallops and the card
+    ticketOuterPad: "calc(var(--layout-ticket-scallop) / 2)", // the space the half scallops poke into above and below the band
+    ticketNotch: "clamp(0.875rem, 3vw, 1.75rem)",
+    ticketRail: "clamp(6rem, 29%, 12.5rem)", // number column width on tablet and up (29% as in the design, capped on desktop)
+    ticketRailPhone: "calc(var(--layout-ticket-box) + 2rem)", // the number row's height on a phone
+    ticketBox: "clamp(2.5rem, 12vw, 3.75rem)", // 60px from 500px up, smaller on narrow phones so four boxes fit at 320
+    ticketBoxGap: "0.75rem", // space between number boxes
+    ticketLineInset: "1.25rem", // how far the dotted line stops short of the card edge
+    ticketDot: "0.125rem", // one dot of the dotted line
+    ticketDotGap: "0.25rem", // space between dots
+    ticketSeconds: "6", // how long each ticket shows before the next one
+    ticketMediaRatioPhone: "3 / 2", // shape of the picture on a phone
+    ticketMediaRatio: "7 / 3", // shape of the picture from tablet width up
+    ticketArch: "clamp(1.75rem, 10vw, 2.5rem)", // radius of the picture's two top corners
+    ticketEdge: "1.25rem", // width of one scallop on the picture's bottom edge
+    ticketBackTilt: "3.5deg", // how far the two blank tickets behind the card lean
+    ticketBackShift: "clamp(0.5rem, 3.5vw, 2.5rem)", // how far each blank ticket sticks out from behind the card (teal up and right, coral down and left)
+    ticketPatternDot: "0.09375rem", // radius of one dot in the gold background pattern
+    ticketPatternPitch: "1.25rem", // distance between dots
+    ticketPatternStrength: "16%", // how dark the dots are
+    ticketPatternFade: "calc(var(--layout-ticket-scallop) * 2)", // the dots fade out over this distance towards the scalloped top and bottom edges
   },
 
   zIndex: { base: "0", raised: "10", header: "20", overlay: "40", modal: "50" },
 
   motion: {
-    duration: { fast: "150ms", base: "300ms", slow: "600ms" },
+    duration: {
+      fast: "150ms",
+      base: "300ms",
+      slow: "600ms",
+      pulse: "1800ms",
+      "playhead-step": "350ms",
+      "bar-react": "450ms", // how long a bar takes to move to a new height
+      "bar-fade": "140ms", // how fast a bar brightens near the playhead
+      "frame-cut": "220ms",
+      "play-state": "180ms",
+      "squiggle-fade": "200ms",
+      "cursor-blink": "1100ms", // one full on and off of the transcript cursor
+    },
     ease: {
       standard: "cubic-bezier(0.2, 0, 0, 1)",
       out: "cubic-bezier(0, 0, 0.2, 1)",

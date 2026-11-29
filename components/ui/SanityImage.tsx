@@ -1,12 +1,11 @@
 import { stegaClean } from "next-sanity";
 
+import { FramedImage } from "@/components/ui/FramedImage";
+import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
 import { urlFor } from "@/sanity/lib/image";
 
-import { FramedImage } from "./FramedImage";
-import { ImagePlaceholder } from "./ImagePlaceholder";
-
-/** The shape Sanity returns for an image when the query expands the asset (see the query note below). */
-export type SanityImageData = {
+/** The shape Sanity returns for an image when the query expands the asset (see the queries in sanity/lib/queries.ts). */
+type SanityImageData = {
   asset?: {
     _id?: string | null;
     metadata?: {
@@ -23,7 +22,7 @@ type SanityImageProps = {
   alt?: string | null;
   /** True for pure decoration, which gets empty alt text. */
   decorative?: boolean | null;
-  ratio?: "cover" | "auto";
+  ratio?: "cover" | "square" | "auto" | "fill";
   sizes?: string;
   priority?: boolean;
   /** What to do when there is no image: show the placeholder, or render nothing. */
@@ -44,7 +43,9 @@ export function SanityImage({
   const assetId = image?.asset?._id ? stegaClean(image.asset._id) : null;
 
   if (!image || !assetId) {
-    return whenMissing === "hide" ? null : <ImagePlaceholder className={className} />;
+    return whenMissing === "hide" ? null : (
+      <ImagePlaceholder ratio={ratio === "fill" ? "fill" : "cover"} className={className} />
+    );
   }
 
   // urlFor applies the crop rectangle from Studio. Hotspot becomes the focal point in the frame.
@@ -58,6 +59,15 @@ export function SanityImage({
       ? { x: image.hotspot.x, y: image.hotspot.y }
       : undefined;
 
+  // Built here, on the server, so the icon set is not part of the browser bundle (see FramedImage).
+  // It matches the two cases FramedImage draws: an image with its own shape, or a frame.
+  const fallback =
+    ratio === "auto" && dimensions?.width && dimensions?.height ? (
+      <ImagePlaceholder className={className} />
+    ) : (
+      <ImagePlaceholder ratio="fill" />
+    );
+
   return (
     <FramedImage
       src={src}
@@ -70,6 +80,7 @@ export function SanityImage({
       sizes={sizes}
       priority={priority}
       className={className}
+      fallback={fallback}
     />
   );
 }

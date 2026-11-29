@@ -7,7 +7,8 @@ import { socialLink } from "./objects/socialLink";
 import { category } from "./documents/category";
 import { siteSettings } from "./documents/siteSettings";
 import { theme } from "./documents/theme";
+import { hero } from "./documents/hero";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [siteSettings, category, imageWithAlt, link, socialLink, seo, theme],
+  types: [siteSettings, hero, category, imageWithAlt, link, socialLink, seo, theme],
 };

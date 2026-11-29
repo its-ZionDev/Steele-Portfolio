@@ -19,7 +19,7 @@ const BASE = [
 const INTERACTIVE = [
   "min-h-(--layout-tap-target) px-4",
   "transition-all duration-(--duration-fast) ease-standard hover:shadow-hard-sm",
-  "focus-visible:outline-(length:--border-width-thick) focus-visible:outline-offset-(--spacing-1) focus-visible:outline-text",
+  "focus-ring",
 ].join(" ");
 
 type ChipProps = {

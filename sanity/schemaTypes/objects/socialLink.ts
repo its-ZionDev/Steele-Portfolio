@@ -9,13 +9,16 @@ export const socialLink = defineType({
       name: "platform",
       title: "Icon",
       type: "string",
-      description: "Which icon to show in the footer.",
+      description:
+        "Which icon to show next to the link in the header and footer. Pick Other link for a website or anything not listed.",
       options: {
         list: [
-          { title: "Video (play button)", value: "video" },
-          { title: "Music (note)", value: "music" },
-          { title: "Writing (pen)", value: "writing" },
-          { title: "Generic link", value: "link" },
+          { title: "YouTube", value: "youtube" },
+          { title: "Instagram", value: "instagram" },
+          { title: "X", value: "x" },
+          { title: "TikTok", value: "tiktok" },
+          { title: "Discord", value: "discord" },
+          { title: "Other link", value: "link" },
         ],
         layout: "radio",
       },

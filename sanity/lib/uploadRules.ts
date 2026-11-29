@@ -22,12 +22,32 @@ export const CV = {
   fix: "Export the PDF again with image compression turned on.",
 };
 
+const known = new Map<string, Promise<AssetInfo>>();
+
+const LOOKUP_TIMEOUT_MS = 4000;
+
 async function readAsset(value: unknown, context: Context): Promise<AssetInfo> {
   const ref = (value as { asset?: { _ref?: string } } | undefined)?.asset?._ref;
   if (!ref) return null;
-  return context
-    .getClient({ apiVersion })
-    .fetch<AssetInfo>("*[_id == $ref][0]{size, mimeType}", { ref });
+
+  let lookup = known.get(ref);
+  if (!lookup) {
+    const request = context
+      .getClient({ apiVersion })
+      .fetch<AssetInfo>("*[_id == $ref][0]{size, mimeType}", { ref })
+      .catch((): AssetInfo => null);
+    const timeout = new Promise<AssetInfo>((resolve) =>
+      setTimeout(() => resolve(null), LOOKUP_TIMEOUT_MS),
+    );
+    const started = Promise.race([request, timeout]);
+    lookup = started;
+    known.set(ref, started);
+    // Do not remember a miss, so the next validation can try again
+    void started.then((info) => {
+      if (info === null && known.get(ref) === started) known.delete(ref);
+    });
+  }
+  return lookup;
 }
 
 const toMb = (bytes: number) => `${(bytes / MB).toFixed(1)} MB`;

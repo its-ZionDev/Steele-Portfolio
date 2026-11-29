@@ -1,21 +1,21 @@
 "use client";
 
 /**
- * This configuration is used to for the Sanity Studio that’s mounted on the `\app\studio\[[...tool]]\page.tsx` route
+ * The configuration for the Sanity Studio mounted at /studio (app/studio/[[...tool]]/page.tsx).
  */
 
 import { visionTool } from "@sanity/vision";
 import { defineConfig } from "sanity";
+import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
-import { isSingleton } from "./sanity/singletons";
 
+import { themeActions } from "./sanity/actions/themeActions";
 // Go to https://www.sanity.io/docs/api-versioning to learn how API versioning works
 import { apiVersion, dataset, projectId } from "./sanity/env";
-import { schema } from "./sanity/schemaTypes";
-import { structure } from "./sanity/structure";
-import { themeActions } from "./sanity/actions/themeActions";
-import { presentationTool } from "sanity/presentation";
 import { resolve } from "./sanity/presentation/resolve";
+import { schema } from "./sanity/schemaTypes";
+import { isSingleton } from "./sanity/singletons";
+import { structure } from "./sanity/structure";
 
 export default defineConfig({
   basePath: "/studio",
@@ -44,7 +44,6 @@ export default defineConfig({
     // singletons can be edited and published, but not duplicated, deleted or unpublished
     actions: (input, { schemaType }) => {
       if (!isSingleton(schemaType)) return input;
-      // singletons can be edited and published, but not duplicated, deleted or unpublished
       const base = input.filter(
         ({ action }) => action === "publish" || action === "discardChanges" || action === "restore",
       );

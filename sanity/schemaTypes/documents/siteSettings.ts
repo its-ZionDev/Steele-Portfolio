@@ -25,26 +25,52 @@ export const siteSettings = defineType({
       components: { input: charCounter(60) },
     }),
     defineField({
-      name: "isAvailable",
-      title: "Available for work",
-      type: "boolean",
-      description: "Switches the availability badge in the header and footer.",
-      initialValue: true,
+      name: "logo",
+      title: "Logo",
+      type: "imageWithAlt",
+      description:
+        "The round logo in the header. A square image works best, because it is cropped to a circle. Leave empty to show a plain colored circle.",
+    }),
+    defineField({
+      name: "availabilityStatus",
+      title: "Availability status",
+      type: "string",
+      description:
+        "Sets the badge in the header and footer: green for available, yellow for working on something, red for fully booked.",
+      options: {
+        list: [
+          { title: "Available for work", value: "available" },
+          { title: "Working on something", value: "busy" },
+          { title: "Fully booked", value: "booked" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "available",
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: "availableText",
       title: "Badge text when available",
       type: "string",
-      description: "For example: Open for new projects. Max 40 characters.",
+      description:
+        "Shown with the green dot, for example: Open for new projects. Max 40 characters.",
       validation: (rule) => rule.required().max(40),
       components: { input: charCounter(40) },
     }),
     defineField({
-      name: "unavailableText",
-      title: "Badge text when not available",
+      name: "busyText",
+      title: "Badge text when working on something",
       type: "string",
-      description: "Shown when the switch above is off. Max 40 characters.",
+      description:
+        "Shown with the yellow dot, for example: Working on a project. Max 40 characters.",
+      validation: (rule) => rule.required().max(40),
+      components: { input: charCounter(40) },
+    }),
+    defineField({
+      name: "bookedText",
+      title: "Badge text when fully booked",
+      type: "string",
+      description: "Shown with the red dot, for example: Fully booked. Max 40 characters.",
       validation: (rule) => rule.required().max(40),
       components: { input: charCounter(40) },
     }),

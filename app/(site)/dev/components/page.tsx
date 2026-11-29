@@ -11,6 +11,8 @@ import { SanityImage } from "@/components/ui/SanityImage";
 import { Section } from "@/components/ui/Section";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { siteSettingsQuery } from "@/sanity/lib/queries";
+import { AvailabilityBadge } from "@/components/ui/AvailabilityBadge";
+import { SocialIconLink } from "@/components/ui/SocialIconLink";
 
 export const metadata: Metadata = {
   title: "Components (dev)",
@@ -58,6 +60,12 @@ export default async function DevComponentsPage() {
 
   return (
     <main className="min-h-screen p-8">
+      <div className="flex flex-wrap items-center gap-4">
+        <AvailabilityBadge status="available" text="Available for work" />
+        <AvailabilityBadge status="busy" text="Working on a project" />
+        <AvailabilityBadge status="booked" text="Fully booked" />
+        <AvailabilityBadge status="available" text="Wide Mmm Www Wide Mmm Www Wide Mmm Www W" />
+      </div>
       <h1 className="text-2xl font-bold text-accent-1">
         {settings?.siteName ?? "Not published yet"}
       </h1>
@@ -172,6 +180,22 @@ export default async function DevComponentsPage() {
           ratio="auto"
           sizes="(min-width: 48rem) 33vw, 100vw"
         />
+      </div>
+      <div className="flex items-center gap-4">
+        <Icon name="youtube" size="lg" />
+        <Icon name="instagram" size="lg" />
+        <Icon name="x" size="lg" />
+        <Icon name="tiktok" size="lg" />
+        <Icon name="discord" size="lg" />
+      </div>
+
+      <div className="flex items-center gap-4">
+        <SocialIconLink platform="instagram" url="https://example.com" />
+        <SocialIconLink platform="x" url="https://example.com" />
+        <SocialIconLink platform="youtube" url="https://example.com" />
+        <SocialIconLink platform="tiktok" url="https://example.com" />
+        <SocialIconLink platform="discord" url="https://example.com" />
+        <SocialIconLink platform="link" url="https://example.com" />
       </div>
     </main>
   );

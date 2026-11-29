@@ -13,3 +13,578 @@
     font-weight: var(--font-weight-medium);
   }
 }
+
+/* ============================================================
+   General
+   ============================================================ */
+
+/* Trims the font's extra space above and below the letters, so text centers visually inside pills and buttons. Firefox ignores it, which leaves the normal spacing. */
+@utility text-trim {
+  text-box: trim-both cap alphabetic;
+}
+
+/* The keyboard focus ring: a thick outline one spacing step off the element. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: var(--border-width-thick) solid var(--color-text);
+    outline-offset: var(--spacing-1);
+  }
+}
+
+/* The same ring in paper, for links on dark backgrounds (the menu panel, the hero panel, the phone status bar) where the normal one would be invisible. */
+@utility focus-ring-paper {
+  &:focus-visible {
+    outline: var(--border-width-thick) solid var(--color-paper);
+    outline-offset: var(--spacing-1);
+  }
+}
+
+/* The very slightly lighter ink used by the open header menu, the phone status bar and the header bar's edge on a phone. */
+@utility lift-bg {
+  background-color: color-mix(
+    in oklch,
+    var(--color-ink),
+    var(--color-paper) var(--layout-menu-panel-lift)
+  );
+}
+
+@utility lift-border {
+  border-color: color-mix(
+    in oklch,
+    var(--color-ink),
+    var(--color-paper) var(--layout-menu-panel-lift)
+  );
+}
+
+@utility lift-shadow {
+  box-shadow: var(--layout-menu-shadow);
+}
+
+/* The header tagline: the palette's coral, deepened with ink so it stays readable on the gold header. */
+@utility text-tagline {
+  color: color-mix(in oklch, var(--color-accent-3) var(--layout-tagline-coral), var(--color-ink));
+}
+
+/* A soft ring that grows out of the status dot and fades. Hidden under reduced motion by the component. */
+@utility animate-status-pulse {
+  animation: status-pulse var(--duration-pulse) var(--ease-out) infinite;
+}
+
+@keyframes status-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  70%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   Hero panel: monitor and transcript
+   ============================================================ */
+
+/* CRT scanlines: thin dark lines drawn over a picture. Used by the hero card. */
+@utility crt-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent var(--layout-crt-line-gap),
+    color-mix(in oklch, var(--color-ink) var(--layout-crt-line-strength), transparent)
+      var(--layout-crt-line-gap),
+    color-mix(in oklch, var(--color-ink) var(--layout-crt-line-strength), transparent)
+      calc(var(--layout-crt-line-gap) + var(--layout-crt-line-thickness))
+  );
+}
+
+/* A dashed line whose dash length and gap come from tokens. Fill the box it is put on: set its position and width in the markup. */
+@utility divider-dashed {
+  height: var(--layout-panel-line);
+  background-image: linear-gradient(
+    to right,
+    var(--color-ink-line) 0 var(--layout-dash-length),
+    transparent var(--layout-dash-length) 100%
+  );
+  background-size: calc(var(--layout-dash-length) + var(--layout-dash-gap)) 100%;
+  background-repeat: repeat-x;
+}
+
+/* The teal of the palette, softened with cream so it reads on the dark transcript panel. */
+@utility detail-teal {
+  color: color-mix(in oklch, var(--color-accent-2) var(--layout-detail-tint), var(--color-paper));
+}
+
+/* The blinking cursor after the last transcript line. Still when the visitor prefers reduced motion. */
+.blinking-cursor {
+  animation: cursor-blink var(--duration-cursor-blink) steps(1, end) infinite;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blinking-cursor {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Hero timeline: frame, lanes and clip slots
+   ============================================================ */
+
+/* Fades the left and right edges of the timeline lanes to nothing. Only the transparency of the mask matters, so any solid color works. */
+@utility timeline-fade {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-ink) var(--layout-timeline-fade),
+    var(--color-ink) calc(100% - var(--layout-timeline-fade)),
+    transparent
+  );
+}
+
+/* Pushes the track headers down so they line up with the lanes, past the ruler. */
+@utility timeline-header-offset {
+  padding-top: calc(
+    var(--layout-timeline-ruler-height) + var(--layout-timeline-row-gap) +
+      var(--layout-timeline-ruler-gap)
+  );
+}
+
+/* The inner padding of every timeline clip. Set once on the timeline: clip-pad-phone tablet:clip-pad-tablet */
+@utility clip-pad-phone {
+  --clip-pad: var(--layout-timeline-clip-padding);
+}
+
+@utility clip-pad-tablet {
+  --clip-pad: var(--layout-timeline-clip-padding-tablet);
+}
+
+/* The clip slot of each track. Every clip on a track reads --from and --span (fractions of the lane width, 0 to 1) from the track row. */
+@utility slot-v3 {
+  --from: var(--layout-timeline-slot-v3-from);
+  --span: var(--layout-timeline-slot-v3-span);
+}
+
+@utility slot-v1 {
+  --from: var(--layout-timeline-slot-v1-from);
+  --span: var(--layout-timeline-slot-v1-span);
+}
+
+@utility slot-a1 {
+  --from: var(--layout-timeline-slot-a1-from);
+  --span: var(--layout-timeline-slot-a1-span);
+}
+
+@utility slot-a2 {
+  --from: var(--layout-timeline-slot-a2-from);
+  --span: var(--layout-timeline-slot-a2-span);
+}
+
+/* The Editor track's slot is wider on smaller screens so its frames stay readable. Use the three together: slot-editor-phone tablet:slot-editor-tablet desktop:slot-editor-desktop */
+@utility slot-editor-phone {
+  --from: var(--layout-timeline-editor-from-phone);
+  --span: var(--layout-timeline-editor-span-phone);
+}
+
+@utility slot-editor-tablet {
+  --from: var(--layout-timeline-editor-from-tablet);
+  --span: var(--layout-timeline-editor-span-tablet);
+}
+
+@utility slot-editor-desktop {
+  --from: var(--layout-timeline-editor-from-desktop);
+  --span: var(--layout-timeline-editor-span-desktop);
+}
+
+/* Places a clip on its lane, using --from and --span from the track row. */
+@utility clip-span {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--from, 0) * 100%);
+  width: calc(var(--span, 1) * 100%);
+}
+
+/* A filler clip on the left of a real clip. It runs from the lane's left edge to one gap before the real clip. */
+@utility clip-before {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(var(--from, 0) * 100% - var(--layout-timeline-clip-gap));
+}
+
+/* A filler clip on the right of a real clip. It starts one gap after the real clip and runs to the lane's right edge. */
+@utility clip-after {
+  position: absolute;
+  inset-block: 0;
+  left: calc((var(--from, 0) + var(--span, 1)) * 100% + var(--layout-timeline-clip-gap));
+  right: 0;
+}
+
+/* Lets something run to the right edge of a clip, past the clip's inner padding. */
+@utility clip-bleed-end {
+  margin-right: calc(var(--clip-pad) * -1);
+}
+
+/* The filename on a filler clip: the muted text color, softened. */
+@utility text-ghost-name {
+  color: color-mix(
+    in oklch,
+    var(--color-text-muted) var(--layout-timeline-ghost-text),
+    transparent
+  );
+}
+
+/* Places something at --at (0 to 1) of the way along its parent. */
+@utility at-x {
+  position: absolute;
+  left: calc(var(--at, 0) * 100%);
+}
+
+/* ============================================================
+   Hero timeline: ruler
+   ============================================================ */
+
+/* Places a ruler tick so its middle is at --at (0 to 1) along the ruler. It moves by margin math, not a transform, so the tick is drawn on whole pixels. */
+@utility tick-x {
+  position: absolute;
+  left: calc(var(--at, 0) * 100% - var(--layout-timeline-tick-width) / 2);
+}
+
+/* A ruler marker flag: a bookmark shape with a notch cut into its bottom edge. */
+@utility marker-flag {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    50% calc(100% - var(--layout-timeline-marker-notch)),
+    0 100%
+  );
+}
+
+/* A ruler flag is as wide as the gap between two ticks allows (a share of the tick spacing), but never wider than --layout-timeline-marker-width. */
+@utility marker-fit {
+  width: min(
+    var(--layout-timeline-marker-width),
+    calc(
+      100% / (var(--layout-timeline-seconds) * var(--layout-timeline-ticks-per-second)) *
+        var(--layout-timeline-marker-share)
+    )
+  );
+}
+
+/* A phone ruler marker: a small triangle pointing down, centered on --at (0 to 1) along the ruler, sitting above the ticks with its tip dipping into the gap between two of them. */
+@utility marker-pin {
+  position: absolute;
+  left: calc(var(--at, 0) * 100% - var(--layout-timeline-pin-width) / 2);
+  bottom: calc(var(--layout-timeline-tick-short) - var(--layout-timeline-pin-dip));
+  width: var(--layout-timeline-pin-width);
+  height: var(--layout-timeline-pin-height);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* ============================================================
+   Hero timeline: name clip (V1)
+   ============================================================ */
+
+/* A letter of the name. timelineReactions sets --hop-y (a share of the letter's height), --hop-sx and --hop-sy (squash and stretch), and --echo-o, --echo-x and --echo-y for the outlined echo that trails it. */
+.name-letter {
+  position: relative;
+  display: inline-block;
+  transform-origin: 50% 100%;
+  transform: translateY(calc(var(--hop-y, 0) * -100%)) scale(var(--hop-sx, 1), var(--hop-sy, 1));
+  will-change: transform;
+}
+
+.name-letter::after {
+  content: attr(data-c);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: transparent;
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-text-stroke: var(--layout-timeline-echo-stroke) var(--color-paper);
+  opacity: var(--echo-o, 0);
+  translate: calc(var(--echo-x, 0) * var(--layout-timeline-echo-unit))
+    calc(var(--echo-y, 0) * var(--layout-timeline-echo-unit));
+  pointer-events: none;
+}
+
+/* The greeting in the name clip. --g-sx and --g-sy are its horizontal and vertical squash and stretch. */
+.name-greeting {
+  transform-origin: 0 100%;
+  transform: scale(var(--g-sx, 1), var(--g-sy, 1));
+}
+
+/* The greeting's color: the paper color, softened. */
+@utility text-greeting-soft {
+  color: color-mix(in oklch, var(--color-paper) var(--layout-timeline-greeting-text), transparent);
+}
+
+/* ============================================================
+   Hero timeline: Writer clip (V3)
+   ============================================================ */
+
+/* The spell-check squiggle under the title. --draw (0 to 1) is how much of it the playhead has drawn, --show (0 or 1) says whether it is visible. */
+.squiggle {
+  clip-path: inset(0 calc((1 - var(--draw, 0)) * 100%) 0 0);
+  opacity: var(--show, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .squiggle {
+    transition-property: opacity;
+    transition-duration: var(--duration-squiggle-fade);
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+/* ============================================================
+   Hero timeline: Editor clip (V2)
+   ============================================================ */
+
+/* A frame can split: its right half is a new shot that slides in when the playhead passes the frame's middle. --cut is 0 or 1. */
+.frame-cut {
+  opacity: var(--cut, 0);
+  translate: calc((1 - var(--cut, 0)) * var(--layout-timeline-cut-slide)) 0;
+}
+
+/* The play button follows the playhead. timelineReactions sets the clip's data-state to off, on (the line is over the clip and playing) or paused (over the clip and stopped). */
+.editor-play {
+  scale: 1;
+}
+
+.editor-play-icon {
+  fill-opacity: 0;
+}
+
+.editor-pause-icon {
+  opacity: 0;
+}
+
+.editor-clip[data-state="on"] .editor-play {
+  scale: var(--layout-timeline-play-on-scale);
+}
+
+.editor-clip[data-state="on"] .editor-play-icon {
+  fill-opacity: 1;
+}
+
+.editor-clip[data-state="paused"] .editor-play-icon {
+  opacity: 0;
+}
+
+.editor-clip[data-state="paused"] .editor-pause-icon {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame-cut {
+    transition-property: opacity, translate;
+    transition-duration: var(--duration-frame-cut);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .editor-play,
+  .editor-play-icon,
+  .editor-pause-icon {
+    transition-property: scale, fill-opacity, opacity;
+    transition-duration: var(--duration-play-state);
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+/* ============================================================
+   Hero timeline: Composer clip (A1)
+   ============================================================ */
+
+/* A keyboard key that turns from paper to its --press color and shortens as the playhead passes. --react runs from 0 to 1. */
+@utility key-react {
+  background-color: color-mix(
+    in oklab,
+    var(--press, var(--color-accent-1)) calc(var(--react, 0) * 100%),
+    var(--color-paper)
+  );
+  transform-origin: top;
+  scale: 1 calc(1 - var(--react, 0) * var(--layout-timeline-key-press-drop));
+}
+
+@utility press-accent-1 {
+  --press: var(--color-accent-1);
+}
+
+@utility press-accent-3 {
+  --press: var(--color-accent-3);
+}
+
+/* A black key, placed on the line between white key number --k and the one after it. */
+@utility key-black {
+  position: absolute;
+  top: 0;
+  width: var(--layout-timeline-black-key-width);
+  height: calc(var(--layout-timeline-black-key-ratio) * 100%);
+  left: calc(
+    var(--k, 1) * (var(--layout-timeline-key-width) + var(--layout-timeline-key-gap)) -
+      var(--layout-timeline-key-gap) / 2 - var(--layout-timeline-black-key-width) / 2
+  );
+}
+
+/* ============================================================
+   Hero timeline: Voice Actor clip (A2)
+   ============================================================ */
+
+/* A waveform bar. --live is the height the playhead gives it (otherwise it keeps its own --h), --react (0 to 1) is how bright it is, and it rests at --layout-timeline-bar-rest. */
+@utility bar-react {
+  height: var(--live, var(--h));
+  opacity: calc(
+    var(--layout-timeline-bar-rest) + var(--react, 0) * (1 - var(--layout-timeline-bar-rest))
+  );
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: height, opacity;
+    transition-duration: var(--duration-bar-react), var(--duration-bar-fade);
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+/* ============================================================
+   Ticket card
+   ============================================================ */
+
+/* The gold band: a flat block with a row of half circles along its top and bottom edge. Each strip is a full circle tall, half of it sits inside the band in the same color, so there is no seam. */
+@utility ticket-band {
+  position: relative;
+  background-color: var(--color-accent-1);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: var(--layout-ticket-scallop);
+    background-image: radial-gradient(
+      circle closest-side,
+      var(--color-accent-1) 97%,
+      transparent 100%
+    );
+    background-size: var(--layout-ticket-scallop) 100%;
+    background-position: center;
+    background-repeat: repeat-x;
+    pointer-events: none;
+  }
+
+  &::before {
+    top: calc(var(--layout-ticket-scallop) / -2);
+  }
+
+  &::after {
+    bottom: calc(var(--layout-ticket-scallop) / -2);
+  }
+}
+
+/* A subtle dotted pattern over the gold band. It fades out towards the scalloped top and bottom edges, so it never stops in a hard line where the scallops start. Put it in an absolutely placed layer that fills the band. */
+@utility ticket-pattern {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--color-ink) var(--layout-ticket-pattern-strength), transparent)
+      var(--layout-ticket-pattern-dot),
+    transparent calc(var(--layout-ticket-pattern-dot) + var(--layout-panel-line))
+  );
+  background-size: var(--layout-ticket-pattern-pitch) var(--layout-ticket-pattern-pitch);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--color-ink) var(--layout-ticket-pattern-fade),
+    var(--color-ink) calc(100% - var(--layout-ticket-pattern-fade)),
+    transparent
+  );
+}
+
+/* The two blank tickets behind the card. Teal sticks out up and right and leans clockwise, coral sticks out down and left and leans the other way. */
+@utility ticket-behind-teal {
+  translate: var(--layout-ticket-back-shift) calc(var(--layout-ticket-back-shift) * -1);
+  rotate: var(--layout-ticket-back-tilt);
+}
+
+@utility ticket-behind-coral {
+  translate: calc(var(--layout-ticket-back-shift) * -1) var(--layout-ticket-back-shift);
+  rotate: calc(var(--layout-ticket-back-tilt) * -1);
+}
+
+/* A dotted line on the ticket. dotted-h runs sideways (phone), dotted-v runs down (tablet and up). Position and length are set in the markup. */
+@utility dotted-h {
+  height: var(--layout-ticket-dot);
+  background-image: linear-gradient(
+    to right,
+    var(--color-ink) 0 var(--layout-ticket-dot),
+    transparent var(--layout-ticket-dot) 100%
+  );
+  background-size: calc(var(--layout-ticket-dot) + var(--layout-ticket-dot-gap)) 100%;
+  background-repeat: repeat-x;
+}
+
+@utility dotted-v {
+  width: var(--layout-ticket-dot);
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-ink) 0 var(--layout-ticket-dot),
+    transparent var(--layout-ticket-dot) 100%
+  );
+  background-size: 100% calc(var(--layout-ticket-dot) + var(--layout-ticket-dot-gap));
+  background-repeat: repeat-y;
+}
+
+/* Cuts the bottom edge of the ticket picture into scallops that hang down. The picture itself shows through them. A mask has no color of its own, so the ink color below only stands for "opaque". The upper layer reaches one panel line into the scallop strip, so no hairline shows where the two layers meet. */
+@utility ticket-scallop-mask {
+  mask-image:
+    linear-gradient(var(--color-ink), var(--color-ink)),
+    radial-gradient(
+      circle calc(var(--layout-ticket-edge) / 2) at 50% 0,
+      var(--color-ink) 97%,
+      transparent 100%
+    );
+  mask-size:
+    100% calc(100% - var(--layout-ticket-edge) / 2 + var(--layout-panel-line)),
+    var(--layout-ticket-edge) calc(var(--layout-ticket-edge) / 2);
+  mask-position:
+    top,
+    left bottom;
+  mask-repeat: no-repeat, repeat-x;
+}
+
+/* Punches the ticket's two half circle notches out of its edge, where the dotted line meets it. They are real cut-outs, so whatever is behind the ticket shows through. On a phone the line runs across, so the notches sit on the left and right edges. From tablet width the line runs down, so they sit on the top and bottom edges. The card and the two blank tickets behind it all use this, so they match. A mask has no color of its own, so the ink color only stands for "opaque". */
+@utility ticket-notches-phone {
+  mask-image:
+    radial-gradient(
+      circle calc(var(--layout-ticket-notch) / 2) at 0 calc(100% - var(--layout-ticket-rail-phone)),
+      transparent 97%,
+      var(--color-ink) 100%
+    ),
+    radial-gradient(
+      circle calc(var(--layout-ticket-notch) / 2) at 100%
+        calc(100% - var(--layout-ticket-rail-phone)),
+      transparent 97%,
+      var(--color-ink) 100%
+    );
+  mask-composite: intersect;
+}
+
+@utility ticket-notches-tablet {
+  mask-image:
+    radial-gradient(
+      circle calc(var(--layout-ticket-notch) / 2) at calc(100% - var(--layout-ticket-rail)) 0,
+      transparent 97%,
+      var(--color-ink) 100%
+    ),
+    radial-gradient(
+      circle calc(var(--layout-ticket-notch) / 2) at calc(100% - var(--layout-ticket-rail)) 100%,
+      transparent 97%,
+      var(--color-ink) 100%
+    );
+  mask-composite: intersect;
+}

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 // Visual size is separate from the heading level, so the page outline stays correct
-// whatever a heading looks like. Sizes are PROVISIONAL until read from the design.
+// whatever a heading looks like.
 const SIZE = {
   lg: "text-lg",
   xl: "text-xl",

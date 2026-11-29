@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+
+import { exo } from "@/styles/fonts";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { themeQuery } from "@/sanity/lib/queries";
 import { buildThemeCss } from "@/sanity/lib/themeCss";
 
-import { exo } from "../styles/fonts";
-import "../styles/globals.css";
+import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: "Steele",

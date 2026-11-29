@@ -41,8 +41,10 @@ export const DEFAULT_PALETTE = Object.fromEntries(
   PALETTE.map(({ field, token }) => [field, tokens.color[token]]),
 ) as Palette;
 
-/** PROPOSED starter colors for the two editable presets. Awaiting approval. */
-export const STARTER_PRESETS: { _key: string; name: string }[] & Palette[] = [
+type Preset = { _key: string; name: string } & Palette;
+
+/** The starter colors of the two editable presets. Steele can rename and change them in Studio. */
+export const STARTER_PRESETS: Preset[] = [
   {
     _key: "preset1",
     name: "Midnight",

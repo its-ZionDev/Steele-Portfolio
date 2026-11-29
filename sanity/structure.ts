@@ -5,6 +5,18 @@ export const structure: StructureResolver = (S, context) =>
   S.list()
     .title("Content")
     .items([
+      S.listItem()
+        .title("Home page")
+        .child(
+          S.list()
+            .title("Home page")
+            .items([
+              S.listItem()
+                .title("Hero")
+                .id("hero")
+                .child(S.document().schemaType("hero").documentId("hero")),
+            ]),
+        ),
       orderableDocumentListDeskItem({
         type: "category",
         title: "Categories",

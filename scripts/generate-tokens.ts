@@ -48,6 +48,10 @@ for (const [k, v] of Object.entries(tokens.layout)) {
 for (const [k, v] of Object.entries(tokens.zIndex)) root.push(`  --z-${k}: ${v};`);
 for (const [k, v] of Object.entries(tokens.motion.duration)) root.push(`  --duration-${k}: ${v};`);
 
+const reducedMotion = Object.keys(tokens.motion.duration)
+  .map((k) => `    --duration-${k}: 0ms;`)
+  .join("\n");
+
 const css = `/* GENERATED from styles/tokens.ts by scripts/generate-tokens.ts. Do not edit. */
 
 @theme static {
@@ -61,9 +65,7 @@ ${root.join("\n")}
 /* One rule switches all motion off. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --duration-fast: 0ms;
-    --duration-base: 0ms;
-    --duration-slow: 0ms;
+${reducedMotion}
   }
 }
 `;

@@ -32,7 +32,7 @@ function readPalette(source: Record<string, unknown> | undefined): Palette | nul
 }
 
 /** Copies the default palette (from code) into the nine fields. This is the one-click reset. */
-export const ResetToDefaultAction: DocumentActionComponent = (props) => {
+const ResetToDefaultAction: DocumentActionComponent = (props) => {
   const { patch } = useDocumentOperation(props.id, props.type);
   return {
     label: "Reset to default palette",

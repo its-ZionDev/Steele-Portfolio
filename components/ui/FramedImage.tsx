@@ -1,11 +1,9 @@
 "use client";
 
 import Image, { type ImageLoaderProps } from "next/image";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
-
-import { ImagePlaceholder } from "./ImagePlaceholder";
 
 function sanityLoader({ src, width, quality }: ImageLoaderProps): string {
   const url = new URL(src);
@@ -22,14 +20,16 @@ type FramedImageProps = {
   blurDataURL?: string;
   /** Focal point from the hotspot, each between 0 and 1. */
   focalPoint?: { x: number; y: number };
-  /** "cover" is the fixed 4:3 frame. "auto" keeps the image's own shape (needs width and height). */
-  ratio?: "cover" | "auto";
+  /** "cover" is the fixed 4:3 frame, "square" is 1:1 (logos, avatars). "auto" keeps the image's own shape (needs width and height). "fill" takes the size of its parent, for frames that set their own shape. */
+  ratio?: "cover" | "square" | "auto" | "fill";
   width?: number;
   height?: number;
   sizes?: string;
   /** Use for the one image at the very top of a page, so it loads first. */
   priority?: boolean;
   className?: string;
+  /** Shown instead of the image if it fails to load. Built on the server, so the icon code stays out of the browser bundle. */
+  fallback?: ReactNode;
 };
 
 export function FramedImage({
@@ -43,12 +43,13 @@ export function FramedImage({
   sizes = "100vw",
   priority,
   className,
+  fallback,
 }: FramedImageProps) {
   const [failed, setFailed] = useState(false);
   const placeholder = blurDataURL ? "blur" : "empty";
 
   if (ratio === "auto" && width && height) {
-    if (failed) return <ImagePlaceholder className={className} />;
+    if (failed) return <>{fallback}</>;
     return (
       <Image
         src={src}
@@ -66,16 +67,22 @@ export function FramedImage({
     );
   }
 
-  // Fixed 4:3 frame. The focal point is data from Studio, so it is the one inline style we allow.
+  // The frame is 4:3, square, or fills its parent. The focal point is data from Studio,
+  // so it is the one inline style we allow.
   return (
     <div
       className={cn(
-        "relative aspect-(--layout-cover-ratio) overflow-hidden bg-surface-alt",
+        "relative overflow-hidden bg-surface-alt",
+        ratio === "fill"
+          ? "size-full"
+          : ratio === "square"
+            ? "aspect-square"
+            : "aspect-(--layout-cover-ratio)",
         className,
       )}
     >
       {failed ? (
-        <ImagePlaceholder ratio="fill" />
+        fallback
       ) : (
         <Image
           src={src}
