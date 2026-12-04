@@ -8,7 +8,24 @@ import { category } from "./documents/category";
 import { siteSettings } from "./documents/siteSettings";
 import { theme } from "./documents/theme";
 import { hero } from "./documents/hero";
+import { about } from "./documents/about";
+import { sectionCopy } from "./documents/sectionCopy";
+import { education } from "./documents/education";
+import { experience } from "./documents/experience";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [siteSettings, hero, category, imageWithAlt, link, socialLink, seo, theme],
+  types: [
+    siteSettings,
+    hero,
+    about,
+    sectionCopy,
+    education,
+    experience,
+    category,
+    imageWithAlt,
+    link,
+    socialLink,
+    seo,
+    theme,
+  ],
 };

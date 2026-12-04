@@ -15,6 +15,12 @@ export const structure: StructureResolver = (S, context) =>
                 .title("Hero")
                 .id("hero")
                 .child(S.document().schemaType("hero").documentId("hero")),
+              S.listItem()
+                .title("About")
+                .id("about")
+                .child(S.document().schemaType("about").documentId("about")),
+              S.documentTypeListItem("education").title("Education"),
+              S.documentTypeListItem("experience").title("Experience"),
             ]),
         ),
       orderableDocumentListDeskItem({
@@ -34,6 +40,10 @@ export const structure: StructureResolver = (S, context) =>
                 .title("Site settings")
                 .id("siteSettings")
                 .child(S.document().schemaType("siteSettings").documentId("siteSettings")),
+              S.listItem()
+                .title("Section copy")
+                .id("sectionCopy")
+                .child(S.document().schemaType("sectionCopy").documentId("sectionCopy")),
               S.listItem()
                 .title("Theme")
                 .id("theme")

@@ -7,6 +7,10 @@
     color: var(--color-text);
     font-family: var(--font-sans);
   }
+  :root {
+    /* Lets a height animate to and from auto. The sliding history cards need it. */
+    interpolate-size: allow-keywords;
+  }
   body {
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
@@ -587,4 +591,173 @@
       var(--color-ink) 100%
     );
   mask-composite: intersect;
+}
+
+/* ============================================================
+   About
+   ============================================================ */
+
+/* The clapperboard's top band: slanted stripes on the ink of the card behind it. Coral unless a stripe color is set. */
+@utility clapper-stripes {
+  height: var(--layout-about-stripe-height);
+  background-image: repeating-linear-gradient(
+    var(--layout-about-stripe-angle),
+    var(--stripe-color, var(--color-accent-3)) 0 var(--layout-about-stripe-width),
+    transparent var(--layout-about-stripe-width)
+      calc(var(--layout-about-stripe-width) + var(--layout-about-stripe-gap))
+  );
+}
+
+@utility stripe-gold {
+  --stripe-color: var(--color-accent-1);
+}
+
+/* The photo frame's shape: one big rounded corner at the top left, a small one at the top right. */
+@utility photo-arch {
+  border-radius: var(--layout-about-arch-radius);
+}
+
+/* Places the rays so they sit up and to the left of the frame's top left corner. */
+@utility rays-pos {
+  position: absolute;
+  top: calc(var(--layout-about-rays-offset) * -1);
+  left: calc(var(--layout-about-rays-offset) * -1);
+}
+
+/* A row of cream holes along the film edge. Each hole is a rounded bar: one rectangle plus a half circle on each end. Each hole sits in the middle of its repeat, and the repeats are spread evenly across the row, so the row is symmetric. The mask has no color of its own, so the ink color only stands for "opaque". */
+@utility sprocket-row {
+  --sprocket-r: calc(var(--layout-about-sprocket-height) / 2);
+  --sprocket-left: calc(
+    (var(--layout-about-sprocket-pitch) - var(--layout-about-sprocket-width)) / 2
+  );
+  --sprocket-right: calc(var(--sprocket-left) + var(--layout-about-sprocket-width));
+  height: var(--layout-about-sprocket-height);
+  background-color: var(--color-paper);
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent calc(var(--sprocket-left) + var(--sprocket-r)),
+      var(--color-ink) calc(var(--sprocket-left) + var(--sprocket-r)),
+      var(--color-ink) calc(var(--sprocket-right) - var(--sprocket-r)),
+      transparent calc(var(--sprocket-right) - var(--sprocket-r))
+    ),
+    radial-gradient(
+      circle var(--sprocket-r) at calc(var(--sprocket-left) + var(--sprocket-r)) 50%,
+      var(--color-ink) 97%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle var(--sprocket-r) at calc(var(--sprocket-right) - var(--sprocket-r)) 50%,
+      var(--color-ink) 97%,
+      transparent 100%
+    );
+  mask-size: var(--layout-about-sprocket-pitch) 100%;
+  mask-repeat: space;
+}
+
+/* Fades the left and right ends of the filmstrip to nothing. The frames start one edge's width in, so nothing is faded at rest. Only the transparency of the mask matters, so any solid color works. */
+@utility film-fade {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-ink) var(--layout-about-film-edge),
+    var(--color-ink) calc(100% - var(--layout-about-film-edge)),
+    transparent
+  );
+}
+
+/* Hides the scrollbar but keeps scrolling. The strip moves by swipe, by choosing a frame and by itself. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The filled part of the progress line under the strip. --at (0 to 1) is how far along the selected frame is. */
+@utility progress-fill {
+  height: var(--layout-panel-tab-line);
+  width: calc(var(--at, 0) * 100%);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: width;
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-standard);
+  }
+}
+
+/* ============================================================
+   History: education and experience
+   ============================================================ */
+
+/* A column of cream square holes, for the film rail. Each hole sits in the middle of its repeat, and the repeats are spread evenly, so the column is symmetric. The mask has no color of its own, so the ink color only stands for "opaque". */
+@utility sprocket-col {
+  width: var(--layout-history-hole);
+  background-color: var(--color-paper);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc((var(--layout-history-hole-pitch) - var(--layout-history-hole)) / 2),
+    var(--color-ink) calc((var(--layout-history-hole-pitch) - var(--layout-history-hole)) / 2),
+    var(--color-ink) calc((var(--layout-history-hole-pitch) + var(--layout-history-hole)) / 2),
+    transparent calc((var(--layout-history-hole-pitch) + var(--layout-history-hole)) / 2)
+  );
+  mask-size: 100% var(--layout-history-hole-pitch);
+  mask-repeat: space;
+}
+
+/* The card header is a summary: no browser arrow, and the whole card is clickable. */
+@utility summary-reset {
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* The colored square on the rail, level with the card's title. Put it on the card's list item. */
+@utility entry-marker {
+  position: absolute;
+  top: var(--layout-history-marker-top);
+  left: calc((var(--layout-history-rail-width) - var(--layout-history-marker)) / 2);
+  width: var(--layout-history-marker);
+  height: var(--layout-history-marker);
+  translate: 0 -50%;
+}
+
+/* The short line from the rail to the card. */
+@utility entry-connector {
+  position: absolute;
+  top: var(--layout-history-marker-top);
+  left: calc(var(--layout-history-rail-width) / 2);
+  width: calc(var(--layout-history-card-inset) - var(--layout-history-rail-width) / 2);
+  height: var(--border-width-base);
+  translate: 0 -50%;
+}
+
+/* Where the colored part of the opened card's bar sits. The bar is decorative. It reads --from and --span through clip-span. */
+@utility entry-bar-slot {
+  --from: var(--layout-history-bar-from);
+  --span: var(--layout-history-bar-span);
+}
+
+/* Makes an opened card slide down and a closed one slide up, with a fade, easing in and out. The card content is a box the browser hides when the card is closed, so its height is animated from nothing to its natural height. Skipped under reduced motion, where the cards simply open and close. */
+@utility entry-slide {
+  @media (prefers-reduced-motion: no-preference) {
+    &::details-content {
+      height: 0;
+      opacity: 0;
+      overflow: clip;
+      transition-property: height, opacity, content-visibility;
+      transition-duration: var(--duration-slide);
+      transition-timing-function: var(--ease-smooth);
+      transition-behavior: allow-discrete;
+    }
+
+    &[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
 }

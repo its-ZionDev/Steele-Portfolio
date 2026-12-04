@@ -94,11 +94,100 @@ export type ImageWithAlt = {
   caption?: string;
 };
 
+export type Experience = {
+  _id: string;
+  _type: "experience";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  organization?: string;
+  role?: string;
+  startYear?: number;
+  endYear?: number;
+  description?: string;
+};
+
+export type Education = {
+  _id: string;
+  _type: "education";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  subtitle?: string;
+  startYear?: number;
+  endYear?: number;
+  description?: string;
+};
+
+export type SectionCopy = {
+  _id: string;
+  _type: "sectionCopy";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  aboutLabel?: string;
+  educationHeading?: string;
+  experienceHeading?: string;
+};
+
 export type CategoryReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "category";
+};
+
+export type About = {
+  _id: string;
+  _type: "about";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  headingRich?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal";
+    listItem?: never;
+    markDefs?: null;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  photo?: ImageWithAlt;
+  body?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal";
+    listItem?: never;
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  role?: string;
+  showAge?: boolean;
+  offHours?: string;
+  skillChips?: Array<{
+    label?: string;
+    description?: string;
+    image?: ImageWithAlt;
+    category?: CategoryReference;
+    _type: "skillChip";
+    _key: string;
+  }>;
 };
 
 export type Hero = {
@@ -330,7 +419,11 @@ export type AllSanitySchemaTypes =
   | SocialLink
   | Link
   | ImageWithAlt
+  | Experience
+  | Education
+  | SectionCopy
   | CategoryReference
+  | About
   | Hero
   | Category
   | Slug
@@ -569,6 +662,155 @@ export type HeaderHeroQueryResult = {
     | null;
 };
 
+// Source: sanity/lib/queries.ts
+// Variable: aboutQuery
+// Query: {    "about": *[_id == "about"][0]{      headingRich,      body,      role,      showAge,      offHours,      photo{        alt,        decorative,        "image": image{          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },          hotspot,          crop        }      },      "skillChips": skillChips[]{        _key,        label,        description,        "category": category->{ title, "slug": slug.current, icon },        "image": image{          alt,          decorative,          "image": image{            asset->{ _id, metadata{ lqip, dimensions{ width, height } } },            hotspot,            crop          }        }      }    },    "copy": *[_id == "sectionCopy"][0]{ aboutLabel, educationHeading, experienceHeading },    "education": *[_type == "education"]      | order(coalesce(endYear, 9999) desc, startYear desc){        _id,        title,        subtitle,        startYear,        endYear,        description      },    "experience": *[_type == "experience"]      | order(coalesce(endYear, 9999) desc, startYear desc){        _id,        organization,        role,        startYear,        endYear,        description      },    "cvUrl": *[_id == "siteSettings"][0].cvFile.asset->url  }
+export type AboutQueryResult = {
+  about:
+    | {
+        headingRich: null;
+        body: null;
+        role: null;
+        showAge: null;
+        offHours: null;
+        photo: null;
+        skillChips: null;
+      }
+    | {
+        headingRich: null;
+        body: null;
+        role: string | null;
+        showAge: null;
+        offHours: null;
+        photo: null;
+        skillChips: null;
+      }
+    | {
+        headingRich: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?: "normal";
+          listItem?: never;
+          markDefs?: null;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }> | null;
+        body: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?: "normal";
+          listItem?: never;
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }> | null;
+        role: string | null;
+        showAge: boolean | null;
+        offHours: string | null;
+        photo: {
+          alt: string | null;
+          decorative: boolean | null;
+          image: {
+            asset: {
+              _id: string;
+              metadata: {
+                lqip: string | null;
+                dimensions: {
+                  width: number | null;
+                  height: number | null;
+                } | null;
+              } | null;
+            } | null;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+          } | null;
+        } | null;
+        skillChips: Array<{
+          _key: string;
+          label: string | null;
+          description: string | null;
+          category: {
+            title: string | null;
+            slug: string | null;
+            icon:
+              | "book"
+              | "clapper"
+              | "cube"
+              | "headphones"
+              | "image"
+              | "microphone"
+              | "music"
+              | "pen"
+              | "star"
+              | "video"
+              | null;
+          } | null;
+          image: {
+            alt: string | null;
+            decorative: boolean | null;
+            image: {
+              asset: {
+                _id: string;
+                metadata: {
+                  lqip: string | null;
+                  dimensions: {
+                    width: number | null;
+                    height: number | null;
+                  } | null;
+                } | null;
+              } | null;
+              hotspot: SanityImageHotspot | null;
+              crop: SanityImageCrop | null;
+            } | null;
+          } | null;
+        }> | null;
+      }
+    | null;
+  copy:
+    | {
+        aboutLabel: null;
+        educationHeading: null;
+        experienceHeading: null;
+      }
+    | {
+        aboutLabel: string | null;
+        educationHeading: string | null;
+        experienceHeading: string | null;
+      }
+    | null;
+  education: Array<{
+    _id: string;
+    title: string | null;
+    subtitle: string | null;
+    startYear: number | null;
+    endYear: number | null;
+    description: string | null;
+  }>;
+  experience: Array<{
+    _id: string;
+    organization: string | null;
+    role: string | null;
+    startYear: number | null;
+    endYear: number | null;
+    description: string | null;
+  }>;
+  cvUrl: string | null;
+};
+
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
@@ -577,5 +819,6 @@ declare module "@sanity/client" {
     '\n  *[_id == "siteSettings"][0]{\n    siteName,\n    tagline,\n    availabilityStatus,\n    availableText,\n    busyText,\n    bookedText\n  }\n': SiteSettingsQueryResult;
     '\n  *[_id == "theme"][0]{\n    bg,\n    surface,\n    surfaceAlt,\n    text,\n    textMuted,\n    accent1,\n    accent2,\n    accent3,\n    border\n  }\n': ThemeQueryResult;
     '\n  {\n    "settings": *[_id == "siteSettings"][0]{\n      siteName,\n      tagline,\n      contactEmail,\n      "logo": logo{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      "socialLinks": socialLinks[0...3]{ _key, platform, url },\n      availabilityStatus,\n      availableText,\n      busyText,\n      bookedText\n    },\n    "hero": *[_id == "hero"][0]{\n      greeting,\n      introRich,\n      speakerName,\n      statement,\n      thirdLine,\n      speakerAvatar{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      replyTime,\n      turnaround,\n      tools,\n      "roleTags": roleTags[]{\n        _key,\n        label,\n        "category": category->{ title, "slug": slug.current }\n      },\n      "tickets": tickets[]{\n        _key,\n        heading,\n        body,\n        "media": media{\n          alt,\n          decorative,\n          "image": image{\n            asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n            hotspot,\n            crop\n          }\n        }\n      },\n      heroMedia{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      }\n    }\n  }\n': HeaderHeroQueryResult;
+    '\n  {\n    "about": *[_id == "about"][0]{\n      headingRich,\n      body,\n      role,\n      showAge,\n      offHours,\n      photo{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      "skillChips": skillChips[]{\n        _key,\n        label,\n        description,\n        "category": category->{ title, "slug": slug.current, icon },\n        "image": image{\n          alt,\n          decorative,\n          "image": image{\n            asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n            hotspot,\n            crop\n          }\n        }\n      }\n    },\n    "copy": *[_id == "sectionCopy"][0]{ aboutLabel, educationHeading, experienceHeading },\n    "education": *[_type == "education"]\n      | order(coalesce(endYear, 9999) desc, startYear desc){\n        _id,\n        title,\n        subtitle,\n        startYear,\n        endYear,\n        description\n      },\n    "experience": *[_type == "experience"]\n      | order(coalesce(endYear, 9999) desc, startYear desc){\n        _id,\n        organization,\n        role,\n        startYear,\n        endYear,\n        description\n      },\n    "cvUrl": *[_id == "siteSettings"][0].cvFile.asset->url\n  }\n': AboutQueryResult;
   }
 }

@@ -1,6 +1,7 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { stegaClean } from "next-sanity";
 
+import { HighlightedText } from "@/components/ui/HighlightedText";
 import { SanityImage } from "@/components/ui/SanityImage";
 import type { HeaderHeroQueryResult } from "@/sanity.types";
 
@@ -61,29 +62,6 @@ const HIGHLIGHTS = new Map([
 
 const MARK_BASE =
   "rounded-sm border-b-(length:--layout-panel-tab-line) box-decoration-clone px-1 text-paper";
-
-/** The rich intro: plain stretches of text, and highlighted stretches in the color the editor chose. */
-function RichIntro({ blocks }: { blocks: NonNullable<IntroRich> }) {
-  // The schema allows one paragraph, so only the first block is shown.
-  const spans = blocks[0]?.children ?? [];
-
-  return (
-    <>
-      {spans.map((span) => {
-        const tone = (span.marks ?? [])
-          .map((mark) => HIGHLIGHTS.get(stegaClean(mark)))
-          .find(Boolean);
-        return tone ? (
-          <mark key={span._key} className={`${MARK_BASE} ${tone}`}>
-            {span.text}
-          </mark>
-        ) : (
-          <Fragment key={span._key}>{span.text}</Fragment>
-        );
-      })}
-    </>
-  );
-}
 
 /** One line of transcript text. The blinking cursor sits at the end of the last line. */
 function Line({ children, cursor }: { children: ReactNode; cursor: boolean }) {
@@ -163,7 +141,7 @@ export function Transcript({
       stamp: "00:03",
       node: (
         <Line cursor={cursorOn === "intro"}>
-          <RichIntro blocks={richIntro} />
+          <HighlightedText blocks={richIntro} tones={HIGHLIGHTS} as="mark" className={MARK_BASE} />
         </Line>
       ),
     });

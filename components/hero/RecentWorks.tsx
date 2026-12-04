@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { GrainDefs, WorkArt, workLabelTone } from "@/components/hero/RecentWorkArt";
+import { GrainDefs, WorkArt, workLabelTone } from "@/components/ui/RecentWorkArt";
 import { Icon } from "@/components/ui/Icon";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { cn } from "@/lib/cn";

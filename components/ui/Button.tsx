@@ -7,6 +7,7 @@ const VARIANT = {
   primary: "bg-accent-1 text-on-accent-1 hover:bg-accent-1-hover",
   secondary: "bg-ink text-paper hover:bg-ink-soft",
   outline: "bg-transparent text-text hover:bg-ink hover:text-paper",
+  "accent-3": "bg-accent-3 text-on-accent-3 hover:bg-accent-3-hover",
 } as const;
 
 const SIZE = {

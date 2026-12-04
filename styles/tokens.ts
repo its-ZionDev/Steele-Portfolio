@@ -93,6 +93,35 @@ export const tokens = {
       tracking: "0.05em",
     },
     "transcript-detail": { size: "1rem", lineHeight: "1.3", weight: "medium" },
+
+    // About (PROVISIONAL)
+    "about-label": {
+      size: "clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem)",
+      lineHeight: "1.1",
+      weight: "bold",
+      tracking: "0.08em",
+    },
+    "about-fact-label": {
+      size: "0.75rem",
+      lineHeight: "1.3",
+      weight: "medium",
+      tracking: "0.025em",
+    },
+    "about-fact-value": { size: "1rem", lineHeight: "1.3", weight: "bold" },
+    "about-counter": { size: "0.75rem", lineHeight: "1.3", weight: "medium", tracking: "0.1em" },
+    "about-cv": {
+      size: "clamp(1rem, 0.8rem + 1vw, 1.75rem)",
+      lineHeight: "1",
+      weight: "bold",
+      tracking: "0.01em",
+    },
+    // History: education and experience (PROVISIONAL)
+    "history-title": {
+      size: "clamp(0.9375rem, 0.6rem + 1.6vw, 1.25rem)",
+      lineHeight: "1.2",
+      weight: "bold",
+    },
+    "history-text": { size: "1rem", lineHeight: "1.75", weight: "medium" },
   },
 
   spacing: {
@@ -123,10 +152,11 @@ export const tokens = {
 
   borderWidth: { thin: "1px", base: "2px", thick: "3px" },
 
-  // Hard (no blur) shadows in the ink color.
+  // Hard (no blur) shadows. The ink ones are for buttons and cards, the coral one is for the About photo.
   shadow: {
     "hard-sm": "0.25rem 0.25rem 0 0 var(--color-ink)",
     "hard-md": "0.5rem 0.5rem 0 0 var(--color-ink)",
+    "hard-coral": "1.25rem 1.25rem 0 0 var(--color-accent-3)",
   },
 
   // roomy = 500px (wide phones), tablet = 744px, desktop = 1280px. Mobile is below tablet.
@@ -333,6 +363,49 @@ export const tokens = {
     ticketPatternPitch: "1.25rem", // distance between dots
     ticketPatternStrength: "16%", // how dark the dots are
     ticketPatternFade: "calc(var(--layout-ticket-scallop) * 2)", // the dots fade out over this distance towards the scalloped top and bottom edges
+
+    // About: clapperboard
+    aboutStripeHeight: "1.25rem", // the coral band along the top of the card
+    aboutStripeWidth: "2.25rem", // one coral stripe
+    aboutStripeGap: "1.5rem", // the ink between two stripes
+    aboutStripeAngle: "110deg", // which way the stripes lean. 70deg leans them the other way
+    aboutBoardPad: "clamp(1rem, 0.6rem + 2vw, 1.5rem)", // padding inside the card
+
+    // About: photo, filmstrip and button
+    aboutPhotoRatio: "5 / 6", // shape of the photo frame
+    aboutPhotoRatioPhone: "4 / 5", // shape of the photo frame on a phone, where it is as wide as the facts card
+    aboutPhotoMax: "30rem", // the widest the frame gets (on wide phones, where it is centered, and on desktop)
+    aboutPhotoWidth: "46%", // from tablet width up: share of the row
+    aboutArchRadius: "min(50%, 9rem) 0.5rem 1.5rem 1.5rem", // top left, top right, bottom right, bottom left
+    aboutRays: "3.5rem", // the three short lines at the frame's top left corner
+    aboutRaysOffset: "0.75rem", // how far they sit out from the corner. Smaller = closer to the frame
+    aboutFrameRatio: "4 / 3", // shape of a filmstrip frame (width / height), landscape on every screen
+    aboutFrame: "clamp(9rem, 5rem + 14vw, 17rem)", // one filmstrip frame, with its outline. About 144px on a phone, 185px on a tablet and 260px on desktop
+    aboutFilmEdge: "1.5rem", // the strip's soft fade at each end. The frames and holes start this far in, so nothing is faded at rest
+    aboutCounter: "3.5rem", // width of the counter under the strip (tablet and up)
+    aboutFilmSeconds: "6", // how long each frame shows before the next one
+    aboutSprocketWidth: "0.9375rem", // one cream hole on the film edge
+    aboutSprocketHeight: "0.5rem",
+    aboutSprocketPitch: "1.5625rem", // space one hole takes, the hole plus its gap
+    aboutCvHeight: "clamp(2.75rem, 2rem + 3vw, 4.5rem)", // the Download CV button's height: 44px on a phone, about 70px on desktop
+    aboutCvWidth: "clamp(10rem, 3rem + 30vw, 30rem)", // its minimum width
+    aboutCvRadius: "calc(var(--layout-about-cv-height) * 0.32)", // its corner radius, in proportion to its height
+    aboutCvGap: "calc(var(--layout-about-cv-height) * 0.25)", // space between the button and the lines
+    aboutCvLinesWidth: "calc(var(--layout-about-cv-height) * 1.14)", // each group of speed lines
+    aboutCvLinesHeight: "calc(var(--layout-about-cv-height) * 0.53)",
+
+    // History: education and experience
+    historyRailWidth: "1rem", // the film strip down the left
+    historyHole: "0.5rem", // one cream square on the rail. The rail's width minus this must be a whole number of pixels on each side, or the squares look off center
+    historyHolePitch: "1rem", // space one square takes, the square plus its gap
+    historyCardInset: "2.6875rem", // space left of the cards for the rail, the marker and its line
+    historyMarker: "1.25rem", // the colored square on the rail
+    historyMarkerTop: "2.0625rem", // how far down a card the marker and its line sit
+    historyPanelInset: "1.5rem", // how far the opened panel starts inside the card's left edge
+    historyChevron: "2.25rem", // the circle with the arrow
+    historyBar: "0.5rem", // the thin bar in the opened panel
+    historyBarFrom: "0.34", // where its colored part starts, as a share of the bar. Decorative
+    historyBarSpan: "0.22", // how long the colored part is
   },
 
   zIndex: { base: "0", raised: "10", header: "20", overlay: "40", modal: "50" },
@@ -350,10 +423,12 @@ export const tokens = {
       "play-state": "180ms",
       "squiggle-fade": "200ms",
       "cursor-blink": "1100ms", // one full on and off of the transcript cursor
+      slide: "550ms", // how long a history card takes to open or close
     },
     ease: {
       standard: "cubic-bezier(0.2, 0, 0, 1)",
       out: "cubic-bezier(0, 0, 0.2, 1)",
+      smooth: "cubic-bezier(0.65, 0, 0.35, 1)", // slow start, even middle, slow stop. For things that slide open and shut
     },
   },
 } as const;

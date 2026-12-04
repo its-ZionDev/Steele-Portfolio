@@ -1,8 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { charCounter } from "../../components/CharCounter";
 import { blockCharCounter } from "../../components/BlockCharCounter";
-import { CoralMark, GoldMark, TealMark } from "../../components/HighlightMarks";
-import { plainLength } from "../../lib/portableText";
+import { highlightBlock, highlightLineRules } from "../../lib/highlightField";
 
 export const hero = defineType({
   name: "hero",
@@ -107,30 +106,8 @@ export const hero = defineType({
       fieldset: "transcript",
       description:
         "Your intro. To highlight words, select them and press Gold, Teal or Coral in the toolbar. Press the same button again to remove a highlight. One paragraph, max 125 characters.",
-      of: [
-        defineArrayMember({
-          type: "block",
-          styles: [{ title: "Normal", value: "normal" }],
-          lists: [],
-          marks: {
-            decorators: [
-              { title: "Gold", value: "highlightGold", component: GoldMark },
-              { title: "Teal", value: "highlightTeal", component: TealMark },
-              { title: "Coral", value: "highlightCoral", component: CoralMark },
-            ],
-            annotations: [],
-          },
-        }),
-      ],
-      validation: (rule) => [
-        rule.max(1).error("Use one paragraph only. Remove the extra line."),
-        rule.custom((value) => {
-          const length = plainLength(value);
-          if (length === 0) return "Write the first transcript line.";
-          if (length > 125) return `The text is ${length} characters. The limit is 125.`;
-          return true;
-        }),
-      ],
+      of: [highlightBlock()],
+      validation: highlightLineRules(125, "Write the first transcript line."),
       components: { input: blockCharCounter(125) },
     }),
     defineField({

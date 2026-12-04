@@ -102,3 +102,64 @@ export const headerHeroQuery = defineQuery(`
     }
   }
 `);
+
+/**
+ * Everything the About section needs. The age is not here: it is worked out on the server by
+ * lib/age.ts. The CV link comes from site settings and is empty when no file is uploaded.
+ * The image projection is repeated for each image because typegen needs plain strings.
+ */
+export const aboutQuery = defineQuery(`
+  {
+    "about": *[_id == "about"][0]{
+      headingRich,
+      body,
+      role,
+      showAge,
+      offHours,
+      photo{
+        alt,
+        decorative,
+        "image": image{
+          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },
+          hotspot,
+          crop
+        }
+      },
+      "skillChips": skillChips[]{
+        _key,
+        label,
+        description,
+        "category": category->{ title, "slug": slug.current, icon },
+        "image": image{
+          alt,
+          decorative,
+          "image": image{
+            asset->{ _id, metadata{ lqip, dimensions{ width, height } } },
+            hotspot,
+            crop
+          }
+        }
+      }
+    },
+    "copy": *[_id == "sectionCopy"][0]{ aboutLabel, educationHeading, experienceHeading },
+    "education": *[_type == "education"]
+      | order(coalesce(endYear, 9999) desc, startYear desc){
+        _id,
+        title,
+        subtitle,
+        startYear,
+        endYear,
+        description
+      },
+    "experience": *[_type == "experience"]
+      | order(coalesce(endYear, 9999) desc, startYear desc){
+        _id,
+        organization,
+        role,
+        startYear,
+        endYear,
+        description
+      },
+    "cvUrl": *[_id == "siteSettings"][0].cvFile.asset->url
+  }
+`);

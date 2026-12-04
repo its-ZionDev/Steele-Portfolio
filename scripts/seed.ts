@@ -7,8 +7,9 @@ import { plainPng } from "./plain-image";
 
 /**
  * Seeds the documents Studio needs on day one.
- *   npm run seed -- --dataset staging            creates what is missing, never overwrites
- *   npm run seed -- --dataset staging --reset    also restores Site settings and Theme to defaults
+ *   npm run seed -- --dataset staging                  creates what is missing, never overwrites
+ *   npm run seed -- --dataset staging --reset          replaces every seeded document with its placeholder content (staging only)
+ *   npm run seed -- --dataset staging --test-content   fills fields to their limits (staging only)
  * The project and dataset come from the command line, so a mistake cannot hit production silently.
  */
 
@@ -18,7 +19,6 @@ const flag = (name: string) => {
   return i === -1 ? undefined : args[i + 1];
 };
 
-const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
 const dataset = flag("--dataset");
 const reset = args.includes("--reset");
 const testContent = args.includes("--test-content");
@@ -30,12 +30,11 @@ const longText = (n: number) =>
     .slice(0, n)
     .trim()
     .padEnd(n, "W");
-const token = process.env.SANITY_API_WRITE_TOKEN;
 
-/** One paragraph of rich text for the intro. A span with marks is highlighted (highlightGold, highlightTeal or highlightCoral). */
-const introBlocks = (spans: { text: string; marks?: string[] }[]) => [
+/** One paragraph of rich text. A span with marks is highlighted (highlightGold, highlightTeal or highlightCoral). */
+const richBlocks = (spans: { text: string; marks?: string[] }[], key = "intro") => [
   {
-    _key: "intro",
+    _key: key,
     _type: "block",
     style: "normal",
     markDefs: [],
@@ -50,12 +49,15 @@ const introBlocks = (spans: { text: string; marks?: string[] }[]) => [
 
 async function main() {
   process.loadEnvFile(".env.local");
-  const id = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? projectId;
-  const writeToken = process.env.SANITY_API_WRITE_TOKEN ?? token;
+  const id = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+  const writeToken = process.env.SANITY_API_WRITE_TOKEN;
 
   if (!id) throw new Error("NEXT_PUBLIC_SANITY_PROJECT_ID is missing from .env.local.");
   if (!writeToken) throw new Error("SANITY_API_WRITE_TOKEN is missing from .env.local.");
   if (!dataset) throw new Error("Pass --dataset staging or --dataset production.");
+  if (reset && dataset === "production") {
+    throw new Error("--reset never runs on production. Edit the documents in Studio instead.");
+  }
   if (testContent && dataset !== "staging") {
     throw new Error("--test-content only runs on the staging dataset.");
   }
@@ -91,7 +93,15 @@ async function main() {
     presets: STARTER_PRESETS.map((preset) => ({ ...preset, _type: "palettePreset" })),
   };
 
-  const singletons: IdentifiedSanityDocumentStub[] = [siteSettings, theme];
+  const sectionCopy = {
+    _id: "sectionCopy",
+    _type: "sectionCopy",
+    aboutLabel: "About",
+    educationHeading: "Education",
+    experienceHeading: "Experience",
+  };
+
+  const singletons: IdentifiedSanityDocumentStub[] = [siteSettings, theme, sectionCopy];
 
   for (const doc of singletons) {
     if (reset) {
@@ -102,6 +112,16 @@ async function main() {
       console.log(`  ensured ${doc._id}`);
     }
   }
+
+  // Existing documents keep their fields, so headings added later are filled in here
+  await client
+    .patch("sectionCopy")
+    .setIfMissing({
+      educationHeading: sectionCopy.educationHeading,
+      experienceHeading: sectionCopy.experienceHeading,
+    })
+    .commit();
+  console.log("  ensured section copy headings");
 
   // Categories: fixed IDs so the seed can run again safely. Rank keeps the order draggable in Studio.
   const categories = [
@@ -206,7 +226,7 @@ async function main() {
     _type: "hero",
     greeting: "Hey I'm",
     roleLine: "Multimedia Editor",
-    introRich: introBlocks([
+    introRich: richBlocks([
       { text: "My name is Austen Steele. I am a 23-year-old " },
       { text: "multimedia editor", marks: ["highlightGold"] },
       { text: " with experience in various forms of written and visual media." },
@@ -237,6 +257,135 @@ async function main() {
     .setIfMissing({ heroMedia, tickets, ...transcript })
     .commit();
   console.log("  ensured hero photo and transcript fields");
+
+  // About (Phase 2)
+  const about = {
+    _id: "about",
+    _type: "about",
+    headingRich: richBlocks(
+      [{ text: "More " }, { text: "About Me...", marks: ["highlightCoral"] }],
+      "about-heading",
+    ),
+    photo: { ...currentMedia, alt: "Placeholder for the About photo" },
+    body: [
+      ...richBlocks(
+        [
+          {
+            text: "My name is Austen Steele. I am a 23-year-old multimedia editor with experience in various forms of written and visual media. My portfolio spans a diverse range of projects, from promotional materials such as lyric and music videos to 3D environmental designs, product renders, and animations.",
+          },
+        ],
+        "about-1",
+      ),
+      ...richBlocks(
+        [
+          {
+            text: "I enjoy playing the piano, writing stories, and learning new things. You would catch me dead before catching me doing something that isn't creative!",
+          },
+        ],
+        "about-2",
+      ),
+    ],
+    role: "Multimedia Editor",
+    showAge: true,
+    offHours: "Piano and Stories",
+    skillChips: [
+      {
+        _key: "chip-editor",
+        _type: "skillChip",
+        label: "Multimedia Editor",
+        description: "Cutting and polishing video, from lyric videos to promos.",
+        category: categoryRef("video"),
+      },
+      {
+        _key: "chip-voice",
+        _type: "skillChip",
+        label: "Voice & Music Content",
+        description: "Voice acting, podcast mixes and original music.",
+        category: categoryRef("voice"),
+      },
+      {
+        _key: "chip-3d",
+        _type: "skillChip",
+        label: "3D Designs",
+        description: "Environments and scenes built and lit in 3D.",
+        category: categoryRef("3d"),
+      },
+      {
+        _key: "chip-render",
+        _type: "skillChip",
+        label: "Product Rendering",
+        description: "Clean product renders and short animations.",
+        category: categoryRef("render"),
+      },
+    ],
+  };
+
+  if (reset) {
+    await client.createOrReplace(about);
+    console.log("  reset   about");
+  } else {
+    await client.createIfNotExists(about);
+    console.log("  ensured about");
+  }
+
+  // Education and experience (Phase 3): placeholder entries from the design
+  const lorem =
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Loget ipsum mangor te";
+  const educationEntries = [
+    {
+      _id: "education-bachelor",
+      _type: "education",
+      title: "Bachelor in Electronic Media",
+      subtitle: "Minor in Business Administration",
+      startYear: 2022,
+      endYear: 2025,
+      description: lorem,
+    },
+    {
+      _id: "education-high-school",
+      _type: "education",
+      title: "High School Graduation",
+      subtitle: "Lorem ipsum donet...",
+      startYear: 2018,
+      endYear: 2022,
+      description: lorem,
+    },
+  ];
+  const experienceEntries = [
+    {
+      _id: "experience-sbc",
+      _type: "experience",
+      organization: "SBC at Texas State University",
+      role: "Communications Director",
+      startYear: 2024,
+      endYear: 2025,
+      description: lorem,
+    },
+    {
+      _id: "experience-studio",
+      _type: "experience",
+      organization: "In the Studio with Thomas",
+      role: "Camera Operator",
+      startYear: 2024,
+      endYear: 2025,
+      description: lorem,
+    },
+  ];
+
+  const backgroundEntries: IdentifiedSanityDocumentStub[] = [
+    ...educationEntries,
+    ...experienceEntries,
+  ];
+
+  for (const entry of backgroundEntries) {
+    if (reset) {
+      await client.createOrReplace(entry);
+      console.log(`  reset   ${entry._id}`);
+    } else {
+      await client.createIfNotExists(entry);
+      console.log(`  ensured ${entry._id}`);
+    }
+  }
 
   if (testContent) {
     // Every text field filled to its limit (see the schema document)
@@ -270,7 +419,7 @@ async function main() {
       ...hero,
       greeting: longText(20),
       roleLine: longText(40),
-      introRich: introBlocks([
+      introRich: richBlocks([
         { text: testIntro.slice(0, 40) },
         { text: testIntro.slice(40, 66), marks: ["highlightGold"] },
         { text: testIntro.slice(66, 92), marks: ["highlightTeal"] },
@@ -292,6 +441,72 @@ async function main() {
       })),
     });
     console.log("  filled  hero to its limits");
+
+    await client.createOrReplace({
+      ...about,
+      headingRich: richBlocks(
+        [
+          { text: longText(40).slice(0, 20) },
+          { text: longText(40).slice(20), marks: ["highlightCoral"] },
+        ],
+        "about-heading",
+      ),
+      photo: { ...currentMedia, alt: longText(150) },
+      body: [1, 2, 3].flatMap((n) => richBlocks([{ text: longText(400) }], `about-${n}`)),
+      role: longText(40),
+      offHours: longText(40),
+      skillChips: ["video", "voice", "3d", "render", "music", "novel", "video", "voice"].map(
+        (slug, index) => ({
+          _key: `chip-${index}`,
+          _type: "skillChip",
+          label: longText(30),
+          description: longText(100),
+          category: categoryRef(slug),
+        }),
+      ),
+    });
+    console.log("  filled  about to its limits");
+
+    for (const entry of educationEntries) {
+      await client.createOrReplace({
+        ...entry,
+        title: longText(50),
+        subtitle: longText(50),
+        description: longText(200),
+      });
+    }
+    for (const entry of experienceEntries) {
+      await client.createOrReplace({
+        ...entry,
+        organization: longText(50),
+        role: longText(50),
+        description: longText(200),
+      });
+    }
+    // One ongoing entry of each kind (no end year), to test that they sort first
+    await client.createOrReplace({
+      _id: "education-ongoing",
+      _type: "education",
+      title: longText(50),
+      subtitle: longText(50),
+      startYear: 2025,
+      description: longText(200),
+    });
+    await client.createOrReplace({
+      _id: "experience-ongoing",
+      _type: "experience",
+      organization: longText(50),
+      role: longText(50),
+      startYear: 2025,
+      description: longText(200),
+    });
+    await client.createOrReplace({
+      ...sectionCopy,
+      aboutLabel: longText(20),
+      educationHeading: longText(30),
+      experienceHeading: longText(30),
+    });
+    console.log("  filled  education, experience and section copy to their limits");
   }
 
   console.log("Done.");
