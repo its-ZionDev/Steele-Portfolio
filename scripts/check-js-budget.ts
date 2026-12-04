@@ -2,12 +2,17 @@ import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 /**
- * Fails when the home page's first-load JavaScript exceeds the budget.
- * Run after `npm run build`. Measures gzip, which is a little larger than
- * the brotli that Vercel serves, so it is the safe side.
+ * Fails when the home page's first-load JavaScript is too big. Run after `npm run build`.
+ * There are two limits, because they measure different things:
+ *   script files: the code the browser downloads and runs
+ *   inline page data: the server-rendered page that Next.js embeds in the HTML. It grows with
+ *   every section's markup, even when a section adds no client code at all
+ * Measures gzip, which is a little larger than the brotli that Vercel serves, so it is the safe side.
  */
 
-const BUDGET_KB = 170;
+const SCRIPT_BUDGET_KB = 170;
+// PROVISIONAL: about double the size at the end of Phase 3 (19.5 KB). Retune when the page is finished.
+const INLINE_BUDGET_KB = 40;
 const HTML_PATH = ".next/server/app/index.html";
 
 if (!existsSync(HTML_PATH)) {
@@ -27,7 +32,7 @@ for (const match of html.matchAll(/<script\b[^>]*>/g)) {
   if (src) srcs.add(src);
 }
 
-let total = 0;
+let scriptBytes = 0;
 const rows: string[] = [];
 
 for (const src of srcs) {
@@ -37,7 +42,7 @@ for (const src of srcs) {
     process.exit(1);
   }
   const size = gzipSync(readFileSync(path)).length;
-  total += size;
+  scriptBytes += size;
   rows.push(`  ${kb(size).padStart(7)} KB  ${path}`);
 }
 
@@ -46,17 +51,25 @@ let inline = "";
 for (const match of html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
   inline += match[1];
 }
-if (inline) {
-  const size = gzipSync(inline).length;
-  total += size;
-  rows.push(`  ${kb(size).padStart(7)} KB  (inline scripts)`);
-}
+const inlineBytes = inline ? gzipSync(inline).length : 0;
 
-console.log(`\nHome page first-load JS (gzip):\n${rows.join("\n")}`);
-console.log(`\nTotal: ${kb(total)} KB  (budget ${BUDGET_KB} KB)\n`);
+console.log(`\nHome page script files (gzip):\n${rows.join("\n")}`);
+console.log(`\nScript files:     ${kb(scriptBytes)} KB  (budget ${SCRIPT_BUDGET_KB} KB)`);
+console.log(`Inline page data: ${kb(inlineBytes)} KB  (budget ${INLINE_BUDGET_KB} KB)`);
+console.log(
+  `Combined:         ${kb(scriptBytes + inlineBytes)} KB  (for reference, it has no limit)\n`,
+);
 
-if (total > BUDGET_KB * 1024) {
-  console.error(`Over budget by ${kb(total - BUDGET_KB * 1024)} KB.`);
-  process.exit(1);
+let failed = false;
+if (scriptBytes > SCRIPT_BUDGET_KB * 1024) {
+  console.error(`Script files are over budget by ${kb(scriptBytes - SCRIPT_BUDGET_KB * 1024)} KB.`);
+  failed = true;
 }
+if (inlineBytes > INLINE_BUDGET_KB * 1024) {
+  console.error(
+    `Inline page data is over budget by ${kb(inlineBytes - INLINE_BUDGET_KB * 1024)} KB.`,
+  );
+  failed = true;
+}
+if (failed) process.exit(1);
 console.log("JS budget passed.");
