@@ -129,6 +129,26 @@ export type SectionCopy = {
   aboutLabel?: string;
   educationHeading?: string;
   experienceHeading?: string;
+  faqLabel?: string;
+  faqHeading?: string;
+  faqHeadingAccent?: string;
+  faqListLabel?: string;
+  faqPrompt?: string;
+};
+
+export type Faq = {
+  _id: string;
+  _type: "faq";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  avatar?: ImageWithAlt;
+  items?: Array<{
+    question?: string;
+    answer?: string;
+    _type: "faqItem";
+    _key: string;
+  }>;
 };
 
 export type CategoryReference = {
@@ -422,6 +442,7 @@ export type AllSanitySchemaTypes =
   | Experience
   | Education
   | SectionCopy
+  | Faq
   | CategoryReference
   | About
   | Hero
@@ -811,6 +832,75 @@ export type AboutQueryResult = {
   cvUrl: string | null;
 };
 
+// Source: sanity/lib/queries.ts
+// Variable: faqQuery
+// Query: {    "faq": *[_id == "faq"][0]{      "items": items[]{ _key, question, answer },      avatar{        alt,        decorative,        "image": image{          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },          hotspot,          crop        }      }    },    "copy": *[_id == "sectionCopy"][0]{ faqLabel, faqHeading, faqHeadingAccent, faqListLabel, faqPrompt },    "settings": *[_id == "siteSettings"][0]{      siteName,      availabilityStatus,      availableText,      busyText,      bookedText    }  }
+export type FaqQueryResult = {
+  faq:
+    | {
+        items: null;
+        avatar: null;
+      }
+    | {
+        items: Array<{
+          _key: string;
+          question: string | null;
+          answer: string | null;
+        }> | null;
+        avatar: {
+          alt: string | null;
+          decorative: boolean | null;
+          image: {
+            asset: {
+              _id: string;
+              metadata: {
+                lqip: string | null;
+                dimensions: {
+                  width: number | null;
+                  height: number | null;
+                } | null;
+              } | null;
+            } | null;
+            hotspot: SanityImageHotspot | null;
+            crop: SanityImageCrop | null;
+          } | null;
+        } | null;
+      }
+    | null;
+  copy:
+    | {
+        faqLabel: null;
+        faqHeading: null;
+        faqHeadingAccent: null;
+        faqListLabel: null;
+        faqPrompt: null;
+      }
+    | {
+        faqLabel: string | null;
+        faqHeading: string | null;
+        faqHeadingAccent: string | null;
+        faqListLabel: string | null;
+        faqPrompt: string | null;
+      }
+    | null;
+  settings:
+    | {
+        siteName: null;
+        availabilityStatus: null;
+        availableText: null;
+        busyText: null;
+        bookedText: null;
+      }
+    | {
+        siteName: string | null;
+        availabilityStatus: "available" | "booked" | "busy" | null;
+        availableText: string | null;
+        busyText: string | null;
+        bookedText: string | null;
+      }
+    | null;
+};
+
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
@@ -820,5 +910,6 @@ declare module "@sanity/client" {
     '\n  *[_id == "theme"][0]{\n    bg,\n    surface,\n    surfaceAlt,\n    text,\n    textMuted,\n    accent1,\n    accent2,\n    accent3,\n    border\n  }\n': ThemeQueryResult;
     '\n  {\n    "settings": *[_id == "siteSettings"][0]{\n      siteName,\n      tagline,\n      contactEmail,\n      "logo": logo{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      "socialLinks": socialLinks[0...3]{ _key, platform, url },\n      availabilityStatus,\n      availableText,\n      busyText,\n      bookedText\n    },\n    "hero": *[_id == "hero"][0]{\n      greeting,\n      introRich,\n      speakerName,\n      statement,\n      thirdLine,\n      speakerAvatar{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      replyTime,\n      turnaround,\n      tools,\n      "roleTags": roleTags[]{\n        _key,\n        label,\n        "category": category->{ title, "slug": slug.current }\n      },\n      "tickets": tickets[]{\n        _key,\n        heading,\n        body,\n        "media": media{\n          alt,\n          decorative,\n          "image": image{\n            asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n            hotspot,\n            crop\n          }\n        }\n      },\n      heroMedia{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      }\n    }\n  }\n': HeaderHeroQueryResult;
     '\n  {\n    "about": *[_id == "about"][0]{\n      headingRich,\n      body,\n      role,\n      showAge,\n      offHours,\n      photo{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      "skillChips": skillChips[]{\n        _key,\n        label,\n        description,\n        "category": category->{ title, "slug": slug.current, icon },\n        "image": image{\n          alt,\n          decorative,\n          "image": image{\n            asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n            hotspot,\n            crop\n          }\n        }\n      }\n    },\n    "copy": *[_id == "sectionCopy"][0]{ aboutLabel, educationHeading, experienceHeading },\n    "education": *[_type == "education"]\n      | order(coalesce(endYear, 9999) desc, startYear desc){\n        _id,\n        title,\n        subtitle,\n        startYear,\n        endYear,\n        description\n      },\n    "experience": *[_type == "experience"]\n      | order(coalesce(endYear, 9999) desc, startYear desc){\n        _id,\n        organization,\n        role,\n        startYear,\n        endYear,\n        description\n      },\n    "cvUrl": *[_id == "siteSettings"][0].cvFile.asset->url\n  }\n': AboutQueryResult;
+    '\n  {\n    "faq": *[_id == "faq"][0]{\n      "items": items[]{ _key, question, answer },\n      avatar{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      }\n    },\n    "copy": *[_id == "sectionCopy"][0]{ faqLabel, faqHeading, faqHeadingAccent, faqListLabel, faqPrompt },\n    "settings": *[_id == "siteSettings"][0]{\n      siteName,\n      availabilityStatus,\n      availableText,\n      busyText,\n      bookedText\n    }\n  }\n': FaqQueryResult;
   }
 }

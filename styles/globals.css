@@ -761,3 +761,55 @@
     }
   }
 }
+
+@keyframes faq-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(calc(var(--layout-faq-dot-hop) * -1));
+    opacity: 1;
+  }
+}
+@keyframes faq-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--layout-faq-rise));
+  }
+}
+.faq-dot {
+  animation: faq-dot var(--duration-faq-dot) ease-in-out infinite;
+}
+.faq-dot:nth-child(2) {
+  animation-delay: calc(var(--duration-faq-dot) * 0.15);
+}
+.faq-dot:nth-child(3) {
+  animation-delay: calc(var(--duration-faq-dot) * 0.3);
+}
+.faq-in {
+  animation: faq-in var(--duration-faq-in) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-dot,
+  .faq-in {
+    animation: none;
+  }
+}
+.faq-grid {
+  background-image: radial-gradient(
+    circle,
+    var(--layout-faq-grid-color) var(--layout-faq-grid-dot),
+    transparent var(--layout-faq-grid-dot)
+  );
+  background-size: var(--layout-faq-grid-pitch) var(--layout-faq-grid-pitch);
+}
+.faq-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--layout-faq-scroll-thumb) transparent;
+}
+.faq-fade-right {
+  background: linear-gradient(to right, transparent, var(--layout-faq-card-bg));
+}

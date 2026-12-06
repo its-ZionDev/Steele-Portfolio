@@ -10,7 +10,8 @@ import { TicketSection } from "@/components/ticket/TicketSection";
 import { Section } from "@/components/ui/Section";
 import { AboutSection } from "@/components/about/AboutSection";
 import { sanityFetch } from "@/sanity/lib/fetch";
-import { aboutQuery, headerHeroQuery } from "@/sanity/lib/queries";
+import { FaqSection } from "@/components/faq/FaqSection";
+import { aboutQuery, faqQuery, headerHeroQuery } from "@/sanity/lib/queries";
 
 /**
  * The name and greeting clip is always shown. These two are only a safety net for when Sanity returns
@@ -28,6 +29,11 @@ export default async function HomePage() {
   const aboutData = await sanityFetch({
     query: aboutQuery,
     tags: ["about", "sectionCopy", "siteSettings", "education", "experience"],
+  });
+
+  const faqData = await sanityFetch({
+    query: faqQuery,
+    tags: ["faq", "sectionCopy", "siteSettings"],
   });
 
   const siteName = data?.settings?.siteName ?? "";
@@ -78,6 +84,7 @@ export default async function HomePage() {
         </Section>
         <TicketSection tickets={data?.hero?.tickets} />
         <AboutSection data={aboutData} />
+        <FaqSection data={faqData} />
       </main>
     </div>
   );

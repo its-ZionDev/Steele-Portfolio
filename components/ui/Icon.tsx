@@ -120,6 +120,18 @@ const SHAPES = {
   ),
   "chevron-down": <path d="M6 9l6 6 6-6" />,
   check: <path d="M5 13l4.5 4.5C11.5 12.5 14.5 9 19 7" />,
+  "check-double": (
+    <>
+      <path d="M2 13l4.5 4.5C8.5 12.5 11.5 9 16 7" />
+      <path d="M11 16.5l1 1C14 12.5 17 9 21.5 7" />
+    </>
+  ),
+  reset: (
+    <>
+      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+    </>
+  ),
   // Brand icons for social links (paths from Simple Icons, CC0). Filled shapes, so no stroke.
   youtube: (
     <path

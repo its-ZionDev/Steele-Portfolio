@@ -147,7 +147,7 @@ export function AboutSection({ data }: { data: AboutQueryResult | null }) {
         ) : null}
 
         {education.length > 0 || experience.length > 0 ? (
-          <div className="flex flex-col gap-12 desktop:grid desktop:grid-cols-2 desktop:items-start desktop:gap-16">
+          <div className="flex flex-col gap-12 tablet:mt-8 desktop:grid desktop:mt-12 desktop:grid-cols-2 desktop:items-start desktop:gap-16">
             <HistoryGroup
               tone="coral"
               heading={data?.copy?.educationHeading || "Education"}

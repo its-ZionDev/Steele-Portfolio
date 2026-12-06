@@ -1,5 +1,5 @@
 import { stegaClean } from "next-sanity";
-
+import { TriangleArrow } from "@/components/ui/TriangleArrow";
 import { cn } from "@/lib/cn";
 
 type HistoryEntry = {
@@ -85,12 +85,7 @@ function EntryHead({
           aria-hidden
           className="grid size-(--layout-history-chevron) shrink-0 place-items-center rounded-full border-(length:--border-width-thick) border-ink"
         >
-          <svg
-            viewBox="0 0 12 10"
-            className="w-3 fill-accent-3 duration-(--duration-slide) ease-smooth motion-safe:transition-transform group-open:rotate-180"
-          >
-            <path d="M0 0H12L6 10Z" />
-          </svg>
+          <TriangleArrow className="text-accent-3 duration-(--duration-slide) ease-smooth motion-safe:transition-transform group-open:rotate-180" />
         </span>
       ) : null}
     </>

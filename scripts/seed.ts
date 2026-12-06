@@ -99,6 +99,11 @@ async function main() {
     aboutLabel: "About",
     educationHeading: "Education",
     experienceHeading: "Experience",
+    faqLabel: "FAQ",
+    faqHeading: "You Ask,",
+    faqHeadingAccent: "I Answer",
+    faqListLabel: "Suggested questions",
+    faqPrompt: "Pick one of the most frequently asked questions",
   };
 
   const singletons: IdentifiedSanityDocumentStub[] = [siteSettings, theme, sectionCopy];
@@ -119,6 +124,10 @@ async function main() {
     .setIfMissing({
       educationHeading: sectionCopy.educationHeading,
       experienceHeading: sectionCopy.experienceHeading,
+      faqLabel: sectionCopy.faqLabel,
+      faqHeading: sectionCopy.faqHeading,
+      faqListLabel: sectionCopy.faqListLabel,
+      faqPrompt: sectionCopy.faqPrompt,
     })
     .commit();
   console.log("  ensured section copy headings");
@@ -387,6 +396,32 @@ async function main() {
     }
   }
 
+  // FAQ (Phase 4): placeholder questions and answers. No avatar, so the plain coral circle shows.
+  const faqAnswer =
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas at dui ut neque malesuada mattis.";
+  const faqItems = [
+    "What kind of projects do you take on?",
+    "How long does a typical edit take?",
+    "Do you work with remote clients?",
+    "Can you compose original music for a video?",
+    "Which software do you use?",
+    "How do I get a quote?",
+  ].map((question, index) => ({
+    _key: `faq-${index + 1}`,
+    _type: "faqItem",
+    question,
+    answer: faqAnswer,
+  }));
+  const faq = { _id: "faq", _type: "faq", items: faqItems };
+
+  if (reset) {
+    await client.createOrReplace(faq);
+    console.log("  reset   faq");
+  } else {
+    await client.createIfNotExists(faq);
+    console.log("  ensured faq");
+  }
+
   if (testContent) {
     // Every text field filled to its limit (see the schema document)
     await client.createOrReplace({
@@ -505,8 +540,24 @@ async function main() {
       aboutLabel: longText(20),
       educationHeading: longText(30),
       experienceHeading: longText(30),
+      faqLabel: longText(20),
+      faqHeading: longText(40),
+      faqHeadingAccent: longText(30),
+      faqListLabel: longText(30),
+      faqPrompt: longText(60),
     });
     console.log("  filled  education, experience and section copy to their limits");
+
+    await client.createOrReplace({
+      ...faq,
+      items: Array.from({ length: 12 }, (_, index) => ({
+        _key: `faq-${index + 1}`,
+        _type: "faqItem",
+        question: longText(80),
+        answer: longText(250),
+      })),
+    });
+    console.log("  filled  faq to its limits");
   }
 
   console.log("Done.");

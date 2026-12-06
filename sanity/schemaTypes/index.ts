@@ -9,6 +9,7 @@ import { siteSettings } from "./documents/siteSettings";
 import { theme } from "./documents/theme";
 import { hero } from "./documents/hero";
 import { about } from "./documents/about";
+import { faq } from "./documents/faq";
 import { sectionCopy } from "./documents/sectionCopy";
 import { education } from "./documents/education";
 import { experience } from "./documents/experience";
@@ -18,6 +19,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     siteSettings,
     hero,
     about,
+    faq,
     sectionCopy,
     education,
     experience,

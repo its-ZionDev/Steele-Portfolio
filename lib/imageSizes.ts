@@ -13,4 +13,5 @@ export const IMAGE_SIZES = {
   ticketMedia: `(min-width: ${desktop}) 56rem, (min-width: ${tablet}) 70vw, 100vw`,
   aboutPhoto: `(min-width: ${desktop}) 480px, (min-width: ${tablet}) 46vw, 280px`,
   aboutFrame: `(min-width: ${desktop}) 272px, (min-width: ${tablet}) 192px, 144px`,
+  faqAvatar: "40px",
 } as const;

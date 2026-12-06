@@ -3,6 +3,7 @@ import { stegaClean } from "next-sanity";
 
 import { HighlightedText } from "@/components/ui/HighlightedText";
 import { SanityImage } from "@/components/ui/SanityImage";
+import { initials } from "@/lib/initials";
 import type { HeaderHeroQueryResult } from "@/sanity.types";
 
 type SpeakerAvatar = NonNullable<HeaderHeroQueryResult["hero"]>["speakerAvatar"];
@@ -18,17 +19,6 @@ type TranscriptProps = {
   turnaround?: string | null;
   tools?: string | null;
 };
-
-/** The first letters of up to two words of the name, for the round badge when there is no photo. */
-function initials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0] ?? "")
-    .join("")
-    .toUpperCase();
-}
 
 /** The round badge next to the speaker name: the photo from Studio, or the initials when there is none. */
 function Avatar({ avatar, name }: { avatar?: SpeakerAvatar; name: string }) {

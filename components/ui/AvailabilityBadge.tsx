@@ -8,6 +8,30 @@ const DOT = {
 
 export type AvailabilityStatus = keyof typeof DOT;
 
+/** The status dot on its own, with its pulse. Used by the badge and by the FAQ chat avatar. */
+export function StatusDot({
+  status,
+  className,
+}: {
+  status: AvailabilityStatus;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("relative block size-(--layout-badge-dot) shrink-0", className)}
+    >
+      <span
+        className={cn(
+          "absolute inset-0 animate-status-pulse rounded-full motion-reduce:hidden",
+          DOT[status],
+        )}
+      />
+      <span className={cn("absolute inset-0 rounded-full", DOT[status])} />
+    </span>
+  );
+}
+
 type AvailabilityBadgeProps = {
   /** available (green), busy = working on something (yellow), booked = fully booked (red). */
   status: AvailabilityStatus;
@@ -33,18 +57,7 @@ export function AvailabilityBadge({
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="relative size-(--layout-badge-dot) shrink-0 translate-y-(--layout-badge-dot-shift)"
-      >
-        <span
-          className={cn(
-            "absolute inset-0 animate-status-pulse rounded-full motion-reduce:hidden",
-            DOT[status],
-          )}
-        />
-        <span className={cn("absolute inset-0 rounded-full", DOT[status])} />
-      </span>
+      <StatusDot status={status} className="translate-y-(--layout-badge-dot-shift)" />
       <span className="-my-1 min-w-0 truncate py-1 text-trim">{text}</span>
     </span>
   );

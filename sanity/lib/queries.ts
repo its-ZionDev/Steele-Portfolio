@@ -163,3 +163,29 @@ export const aboutQuery = defineQuery(`
     "cvUrl": *[_id == "siteSettings"][0].cvFile.asset->url
   }
 `);
+
+/** Everything the FAQ section needs. The status line under the name reuses the availability texts from site settings. */
+export const faqQuery = defineQuery(`
+  {
+    "faq": *[_id == "faq"][0]{
+      "items": items[]{ _key, question, answer },
+      avatar{
+        alt,
+        decorative,
+        "image": image{
+          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },
+          hotspot,
+          crop
+        }
+      }
+    },
+    "copy": *[_id == "sectionCopy"][0]{ faqLabel, faqHeading, faqHeadingAccent, faqListLabel, faqPrompt },
+    "settings": *[_id == "siteSettings"][0]{
+      siteName,
+      availabilityStatus,
+      availableText,
+      busyText,
+      bookedText
+    }
+  }
+`);

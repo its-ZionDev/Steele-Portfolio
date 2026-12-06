@@ -94,7 +94,7 @@ export const tokens = {
     },
     "transcript-detail": { size: "1rem", lineHeight: "1.3", weight: "medium" },
 
-    // About (PROVISIONAL)
+    // About
     "about-label": {
       size: "clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem)",
       lineHeight: "1.1",
@@ -115,13 +115,23 @@ export const tokens = {
       weight: "bold",
       tracking: "0.01em",
     },
-    // History: education and experience (PROVISIONAL)
+    // History: education and experience
     "history-title": {
       size: "clamp(0.9375rem, 0.6rem + 1.6vw, 1.25rem)",
       lineHeight: "1.2",
       weight: "bold",
     },
     "history-text": { size: "1rem", lineHeight: "1.75", weight: "medium" },
+
+    // FAQ chat
+    "faq-name": { size: "0.9375rem", lineHeight: "1.2", weight: "bold" },
+    "faq-status": { size: "0.75rem", lineHeight: "1.3", weight: "medium" },
+    "faq-ask": { size: "1rem", lineHeight: "1.5", weight: "bold" },
+    "faq-reply": { size: "1rem", lineHeight: "1.6", weight: "medium" },
+    "faq-seen": { size: "0.75rem", lineHeight: "1.2", weight: "medium", tracking: "0.05em" },
+    "faq-initial": { size: "1.25rem", lineHeight: "1", weight: "extrabold" },
+    "faq-label": { size: "0.75rem", lineHeight: "1.2", weight: "medium", tracking: "0.18em" },
+    "faq-row": { size: "1rem", lineHeight: "1.35", weight: "medium" },
   },
 
   spacing: {
@@ -406,6 +416,42 @@ export const tokens = {
     historyBar: "0.5rem", // the thin bar in the opened panel
     historyBarFrom: "0.34", // where its colored part starts, as a share of the bar. Decorative
     historyBarSpan: "0.22", // how long the colored part is
+
+    // FAQ chat
+    faqPillWidth: "11.25rem", // the FAQ label pill: 180px wide in the design
+    faqPillHeight: "3.75rem", // and 60px tall
+    faqChatHeightPhone: "clamp(24rem, 58svh, 36rem)", // phones: a taller chat, because the questions are a strip and not a long list (PROVISIONAL)
+    faqStripCard: "72%", // phones: width of one question card in the strip, so the next card peeks in (PROVISIONAL)
+    faqStripGap: "0.75rem",
+    faqFade: "3rem", // phones: the fade at the right edge of the strip that hints there is more
+    faqScrollThumb: "color-mix(in oklch, var(--color-paper) 30%, transparent)",
+    faqCardMin: "calc(var(--layout-faq-chat-height) + 10rem)", // the empty card shown while the chat code loads, so nothing jumps
+    faqCardRadius: "2.5rem",
+    faqCardPad: "clamp(1rem, 0.6rem + 2vw, 1.5rem)",
+    faqCardBg: "color-mix(in oklch, var(--color-ink), var(--color-paper) 7%)",
+    faqPillLine: "color-mix(in oklch, var(--color-ink), var(--color-paper) 55%)",
+    faqChatHeight: "clamp(18rem, 12rem + 22vw, 30rem)", // grows with the screen, so the desktop chat is tall enough to sit beside the list
+    faqAvatar: "2.5rem",
+    faqReplyAvatar: "1.5rem",
+    faqReset: "2.125rem", // the ring. Its tap area is the normal tap target
+    faqBubbleMax: "85%",
+    faqBubbleRadius: "1.25rem",
+    faqBubbleTail: "0.25rem", // the small corner on the side the bubble comes from
+    faqBubblePadX: "1rem",
+    faqBubblePadY: "0.75rem",
+    faqDot: "0.5rem", // one dot of the typing indicator
+    faqDotGap: "0.5rem", // space between the three typing dots
+    faqBubbleDark: "color-mix(in oklch, var(--color-ink), var(--color-paper) 14%)", // the typing bubble and the TODAY pill
+    faqTeal:
+      "color-mix(in oklch, var(--color-accent-2) var(--layout-detail-tint), var(--color-paper))", // checks and Seen, readable on the dark card
+    faqCols: "minmax(0, 1.9fr) minmax(0, 1fr)", // desktop: chat, then the question list
+    faqNotch: "2.25rem", // the ticket-style cutouts on the divider
+    faqGridColor: "color-mix(in oklch, var(--color-paper) 10%, transparent)",
+    faqGridDot: "0.0625rem",
+    faqGridPitch: "1.5rem",
+    faqDotHop: "0.25rem",
+    faqRise: "0.5rem", // how far a new message slides up as it appears
+    faqLoadMargin: "100% 0%", // the chat code loads when the section is one screen away
   },
 
   zIndex: { base: "0", raised: "10", header: "20", overlay: "40", modal: "50" },
@@ -424,6 +470,10 @@ export const tokens = {
       "squiggle-fade": "200ms",
       "cursor-blink": "1100ms", // one full on and off of the transcript cursor
       slide: "550ms", // how long a history card takes to open or close
+      "faq-seen": "500ms", // from the message appearing to the Seen marker (PROVISIONAL)
+      "faq-typing": "1200ms", // how long the typing dots show before the reply (PROVISIONAL)
+      "faq-dot": "1000ms", // one full hop of the three typing dots
+      "faq-in": "250ms", // a new message sliding in
     },
     ease: {
       standard: "cubic-bezier(0.2, 0, 0, 1)",

@@ -146,6 +146,32 @@
   --text-history-text: 1rem;
   --text-history-text--line-height: 1.75;
   --text-history-text--font-weight: var(--font-weight-medium);
+  --text-faq-name: 0.9375rem;
+  --text-faq-name--line-height: 1.2;
+  --text-faq-name--font-weight: var(--font-weight-bold);
+  --text-faq-status: 0.75rem;
+  --text-faq-status--line-height: 1.3;
+  --text-faq-status--font-weight: var(--font-weight-medium);
+  --text-faq-ask: 1rem;
+  --text-faq-ask--line-height: 1.5;
+  --text-faq-ask--font-weight: var(--font-weight-bold);
+  --text-faq-reply: 1rem;
+  --text-faq-reply--line-height: 1.6;
+  --text-faq-reply--font-weight: var(--font-weight-medium);
+  --text-faq-seen: 0.75rem;
+  --text-faq-seen--line-height: 1.2;
+  --text-faq-seen--font-weight: var(--font-weight-medium);
+  --text-faq-seen--letter-spacing: 0.05em;
+  --text-faq-initial: 1.25rem;
+  --text-faq-initial--line-height: 1;
+  --text-faq-initial--font-weight: var(--font-weight-extrabold);
+  --text-faq-label: 0.75rem;
+  --text-faq-label--line-height: 1.2;
+  --text-faq-label--font-weight: var(--font-weight-medium);
+  --text-faq-label--letter-spacing: 0.18em;
+  --text-faq-row: 1rem;
+  --text-faq-row--line-height: 1.35;
+  --text-faq-row--font-weight: var(--font-weight-medium);
   --spacing-0: 0;
   --spacing-1: 0.25rem;
   --spacing-2: 0.5rem;
@@ -384,6 +410,39 @@
   --layout-history-bar: 0.5rem;
   --layout-history-bar-from: 0.34;
   --layout-history-bar-span: 0.22;
+  --layout-faq-pill-width: 11.25rem;
+  --layout-faq-pill-height: 3.75rem;
+  --layout-faq-chat-height-phone: clamp(24rem, 58svh, 36rem);
+  --layout-faq-strip-card: 72%;
+  --layout-faq-strip-gap: 0.75rem;
+  --layout-faq-fade: 3rem;
+  --layout-faq-scroll-thumb: color-mix(in oklch, var(--color-paper) 30%, transparent);
+  --layout-faq-card-min: calc(var(--layout-faq-chat-height) + 10rem);
+  --layout-faq-card-radius: 2.5rem;
+  --layout-faq-card-pad: clamp(1rem, 0.6rem + 2vw, 1.5rem);
+  --layout-faq-card-bg: color-mix(in oklch, var(--color-ink), var(--color-paper) 7%);
+  --layout-faq-pill-line: color-mix(in oklch, var(--color-ink), var(--color-paper) 55%);
+  --layout-faq-chat-height: clamp(18rem, 12rem + 22vw, 30rem);
+  --layout-faq-avatar: 2.5rem;
+  --layout-faq-reply-avatar: 1.5rem;
+  --layout-faq-reset: 2.125rem;
+  --layout-faq-bubble-max: 85%;
+  --layout-faq-bubble-radius: 1.25rem;
+  --layout-faq-bubble-tail: 0.25rem;
+  --layout-faq-bubble-pad-x: 1rem;
+  --layout-faq-bubble-pad-y: 0.75rem;
+  --layout-faq-dot: 0.5rem;
+  --layout-faq-dot-gap: 0.5rem;
+  --layout-faq-bubble-dark: color-mix(in oklch, var(--color-ink), var(--color-paper) 14%);
+  --layout-faq-teal: color-mix(in oklch, var(--color-accent-2) var(--layout-detail-tint), var(--color-paper));
+  --layout-faq-cols: minmax(0, 1.9fr) minmax(0, 1fr);
+  --layout-faq-notch: 2.25rem;
+  --layout-faq-grid-color: color-mix(in oklch, var(--color-paper) 10%, transparent);
+  --layout-faq-grid-dot: 0.0625rem;
+  --layout-faq-grid-pitch: 1.5rem;
+  --layout-faq-dot-hop: 0.25rem;
+  --layout-faq-rise: 0.5rem;
+  --layout-faq-load-margin: 100% 0%;
   --z-base: 0;
   --z-raised: 10;
   --z-header: 20;
@@ -401,6 +460,10 @@
   --duration-squiggle-fade: 200ms;
   --duration-cursor-blink: 1100ms;
   --duration-slide: 550ms;
+  --duration-faq-seen: 500ms;
+  --duration-faq-typing: 1200ms;
+  --duration-faq-dot: 1000ms;
+  --duration-faq-in: 250ms;
 }
 
 /* One rule switches all motion off. */
@@ -418,5 +481,9 @@
     --duration-squiggle-fade: 0ms;
     --duration-cursor-blink: 0ms;
     --duration-slide: 0ms;
+    --duration-faq-seen: 0ms;
+    --duration-faq-typing: 0ms;
+    --duration-faq-dot: 0ms;
+    --duration-faq-in: 0ms;
   }
 }
