@@ -12,6 +12,8 @@ import {
 
 import { cn } from "@/lib/cn";
 import { cssNumber } from "@/lib/cssToken";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
+import { pad } from "@/lib/timecode";
 
 export type FilmFrame = {
   key: string;
@@ -22,8 +24,6 @@ export type FilmFrame = {
   /** The picture or the drawn placeholder, built on the server. */
   visual: ReactNode;
 };
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 export function FilmstripCycle({ frames }: { frames: FilmFrame[] }) {
   const baseId = useId();
@@ -50,7 +50,7 @@ export function FilmstripCycle({ frames }: { frames: FilmFrame[] }) {
 
   useEffect(() => {
     if (count < 2 || stopped || hovered || focused || !inView) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     // The length of one frame is a token, read here so the number lives only in tokens.ts
     const seconds = cssNumber("--layout-about-film-seconds");
     if (!Number.isFinite(seconds)) return;
@@ -66,7 +66,7 @@ export function FilmstripCycle({ frames }: { frames: FilmFrame[] }) {
     const strip = scroller.current;
     const tab = tabs.current[active];
     if (!strip || !tab) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     strip.scrollTo({
       left: tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2,
       behavior: reduced ? "auto" : "smooth",

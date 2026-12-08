@@ -470,8 +470,8 @@ export const tokens = {
       "squiggle-fade": "200ms",
       "cursor-blink": "1100ms", // one full on and off of the transcript cursor
       slide: "550ms", // how long a history card takes to open or close
-      "faq-seen": "500ms", // from the message appearing to the Seen marker (PROVISIONAL)
-      "faq-typing": "1200ms", // how long the typing dots show before the reply (PROVISIONAL)
+      "faq-seen": "500ms", // from the message appearing to the Seen marker
+      "faq-typing": "1200ms", // how long the typing dots show before the reply
       "faq-dot": "1000ms", // one full hop of the three typing dots
       "faq-in": "250ms", // a new message sliding in
     },

@@ -21,20 +21,15 @@ const FALLBACK_GREETING = "Hey, I'm";
 const FALLBACK_NAME = "Steele";
 
 export default async function HomePage() {
-  const data = await sanityFetch({
-    query: headerHeroQuery,
-    tags: ["siteSettings", "hero"],
-  });
-
-  const aboutData = await sanityFetch({
-    query: aboutQuery,
-    tags: ["about", "sectionCopy", "siteSettings", "education", "experience"],
-  });
-
-  const faqData = await sanityFetch({
-    query: faqQuery,
-    tags: ["faq", "sectionCopy", "siteSettings"],
-  });
+  // The three reads do not depend on each other, so they run together
+  const [data, aboutData, faqData] = await Promise.all([
+    sanityFetch({ query: headerHeroQuery, tags: ["siteSettings", "hero"] }),
+    sanityFetch({
+      query: aboutQuery,
+      tags: ["about", "sectionCopy", "siteSettings", "education", "experience"],
+    }),
+    sanityFetch({ query: faqQuery, tags: ["faq", "sectionCopy", "siteSettings"] }),
+  ]);
 
   const siteName = data?.settings?.siteName ?? "";
   const name = stegaClean(siteName).trim() ? siteName : FALLBACK_NAME;

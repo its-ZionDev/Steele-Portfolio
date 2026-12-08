@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { cssNumber } from "@/lib/cssToken";
 import { setPaused, subscribe } from "@/lib/heroClock";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
 import { formatSeconds } from "@/lib/timecode";
 import type { createReactions } from "@/lib/timelineReactions";
 import { attachTransport } from "@/lib/timelineTransport";
@@ -30,7 +31,7 @@ export function TimelinePlayhead() {
     const pill = pillRef.current;
     if (!root || !pill) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     // The lap length comes from the CSS variable tokens.css generates, so the tokens file stays out of the browser bundle
     const lapMs = cssNumber("--layout-timeline-seconds") * 1000;
     let lastAt = -1;
@@ -70,6 +71,7 @@ export function TimelinePlayhead() {
       else visible.delete(root);
       refreshPause();
     });
+    observer.observe(root);
     return () => {
       closed = true;
       stop();

@@ -1,4 +1,5 @@
 import { seeded } from "@/lib/seeded";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
 import { cssNumber, cssToken } from "@/lib/cssToken";
 import {
   ECHO_REACH,
@@ -126,7 +127,7 @@ export function createReactions(scope: HTMLElement) {
   let ready = false;
   let destroyed = false;
 
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = prefersReducedMotion();
 
   const write = (el: HTMLElement, name: string, value: string) => {
     if (el.style.getPropertyValue(name) === value) return;

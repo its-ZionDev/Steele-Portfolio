@@ -1,6 +1,7 @@
 import { cssMs, cssNumber } from "@/lib/cssToken";
 import { easeOut } from "@/lib/easing";
 import { getElapsed, seek, setPaused } from "@/lib/heroClock";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
 
 /** Read when needed, in the browser, from the CSS variables tokens.css generates (see lib/cssToken). */
 const timelineSeconds = () => cssNumber("--layout-timeline-seconds");
@@ -63,10 +64,6 @@ export function togglePlaying() {
   playing = !playing;
   if (users > 0) setPaused(IDLE, !playing);
   emit();
-}
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 function glideTo(to: number) {

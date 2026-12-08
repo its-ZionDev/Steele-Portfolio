@@ -46,7 +46,7 @@ export async function sanityFetch<const QueryString extends string>({
       ? // development: always read fresh, so Studio edits show on reload
         { cache: "no-store" }
       : // production: refreshed at once by the webhook (by tag), and at the latest after a day
-        // if the webhook ever fails
+        // if the webhook ever fails (keep equal to the revalidate in app/layout.tsx)
         { next: { revalidate: 86400, tags } },
   );
 }

@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 // Refresh pages once a day, so values that depend on the date (the age and the copyright year) roll over without a publish.
+// Next.js reads this value without running the code, so it must stay a plain number. Keep it equal to the revalidate in sanity/lib/fetch.ts.
 export const revalidate = 86400;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

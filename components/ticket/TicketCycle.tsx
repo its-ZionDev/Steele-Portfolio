@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 
 import { cn } from "@/lib/cn";
 import { cssNumber } from "@/lib/cssToken";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
 
 export type TicketSlide = {
   key: string;
@@ -39,7 +40,7 @@ export function TicketCycle({ slides }: { slides: TicketSlide[] }) {
   useEffect(() => {
     const el = root.current;
     if (!el || count < 2 || stopped || hovered || focused || !inView) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     // The length of one ticket is a token, read here so the number lives only in tokens.ts
     const seconds = cssNumber("--layout-ticket-seconds");
     if (!Number.isFinite(seconds)) return;

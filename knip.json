@@ -1,5 +1,6 @@
 {
   "entry": ["scripts/*.ts", "migrations/**/index.ts"],
   "ignore": ["sanity.types.ts", "sanity/lib/uploadRules.ts"],
+  "ignoreDependencies": ["@tailwindcss/turbopack"],
   "ignoreExportsUsedInFile": true
 }
