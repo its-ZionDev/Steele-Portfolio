@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { charCounter } from "../../components/CharCounter";
+import { AUDIO, blockOver, onlyAudio, warnOver } from "../../lib/uploadRules";
 
 export const faq = defineType({
   name: "faq",
@@ -41,6 +42,19 @@ export const faq = defineType({
               description: "Your reply, as plain text. Line breaks are kept. Max 250 characters.",
               validation: (rule) => rule.required().max(250),
               components: { input: charCounter(250) },
+            }),
+            defineField({
+              name: "voiceNote",
+              title: "Voice note (optional)",
+              type: "file",
+              options: { accept: ".mp3,.m4a,.aac,audio/mpeg,audio/mp4,audio/aac" },
+              description:
+                "A short spoken reply that plays above your written answer. MP3 or AAC only, ideally under a minute. Hidden when empty.",
+              validation: (rule) => [
+                rule.custom(onlyAudio()).error(),
+                rule.custom(blockOver(AUDIO.block, AUDIO.fix)).error(),
+                rule.custom(warnOver(AUDIO.warn, AUDIO.fix)).warning(),
+              ],
             }),
           ],
           preview: {

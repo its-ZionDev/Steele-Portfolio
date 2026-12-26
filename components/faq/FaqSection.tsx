@@ -18,6 +18,7 @@ export function FaqSection({ data }: { data: FaqQueryResult | null }) {
       key: item._key,
       question: stegaClean(item.question ?? "").trim(),
       answer: stegaClean(item.answer ?? "").trim(),
+      voiceUrl: item.voiceUrl ? stegaClean(item.voiceUrl) : null,
     }))
     .filter((item) => item.question && item.answer);
 
@@ -74,6 +75,8 @@ export function FaqSection({ data }: { data: FaqQueryResult | null }) {
               reset: <Icon name="reset" size="sm" />,
               seen: <Icon name="check-double" size="sm" />,
               asked: <Icon name="check" size="sm" />,
+              play: <Icon name="play" size="md" className="fill-current" />,
+              pause: <Icon name="pause" size="md" className="fill-current" />,
             }}
             avatar={
               hasAvatar ? (

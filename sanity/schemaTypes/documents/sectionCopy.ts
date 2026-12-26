@@ -77,6 +77,48 @@ export const sectionCopy = defineType({
       validation: (rule) => rule.required().max(60),
       components: { input: charCounter(60) },
     }),
+    defineField({
+      name: "worksHeading",
+      title: "Works heading",
+      type: "string",
+      description: "The heading of the Works section, for example: Works. Max 40 characters.",
+      validation: (rule) => rule.required().max(40),
+      components: { input: charCounter(40) },
+    }),
+    defineField({
+      name: "worksIntro",
+      title: "Works intro",
+      type: "string",
+      description: "Optional line under the Works heading. Hidden when empty. Max 120 characters.",
+      validation: (rule) => rule.max(120),
+      components: { input: charCounter(120) },
+    }),
+    defineField({
+      name: "worksMadeWithLabel",
+      title: "Works tools label",
+      type: "string",
+      description:
+        "The words before the tools on an opened project, for example: Made with. Max 20 characters.",
+      validation: (rule) => rule.required().max(20),
+      components: { input: charCounter(20) },
+    }),
+    defineField({
+      name: "worksReadMoreLabel",
+      title: "Works project button",
+      type: "string",
+      description:
+        "The button that opens a project page, for example: Read more. Max 20 characters.",
+      validation: (rule) => rule.required().max(20),
+      components: { input: charCounter(20) },
+    }),
+    defineField({
+      name: "worksComingSoon",
+      title: "Works empty message",
+      type: "string",
+      description: "Shown under the drawing while there are no projects. Max 40 characters.",
+      validation: (rule) => rule.required().max(40),
+      components: { input: charCounter(40) },
+    }),
   ],
   preview: {
     prepare: () => ({ title: "Section copy", subtitle: "Headings and intro lines" }),

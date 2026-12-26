@@ -9,6 +9,8 @@ import { defineConfig } from "sanity";
 import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
 
+import { guardCategoryDelete } from "./sanity/actions/guardCategoryDelete";
+import { keepOldSlug } from "./sanity/actions/keepOldSlug";
 import { themeActions } from "./sanity/actions/themeActions";
 // Go to https://www.sanity.io/docs/api-versioning to learn how API versioning works
 import { apiVersion, dataset, projectId } from "./sanity/env";
@@ -43,6 +45,12 @@ export default defineConfig({
         : prev,
     // singletons can be edited and published, but not duplicated, deleted or unpublished
     actions: (input, { schemaType }) => {
+      if (schemaType === "project") {
+        return input.map((item) => (item.action === "publish" ? keepOldSlug(item) : item));
+      }
+      if (schemaType === "category") {
+        return input.map((item) => (item.action === "delete" ? guardCategoryDelete(item) : item));
+      }
       if (!isSingleton(schemaType)) return input;
       const base = input.filter(
         ({ action }) => action === "publish" || action === "discardChanges" || action === "restore",

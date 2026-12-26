@@ -166,6 +166,8 @@ export const tokens = {
   shadow: {
     "hard-sm": "0.25rem 0.25rem 0 0 var(--color-ink)",
     "hard-md": "0.5rem 0.5rem 0 0 var(--color-ink)",
+    "hard-teal": "0.5rem 0.5rem 0 0 var(--color-accent-2)", // the opened Works card and its cover
+    "hard-gold": "0.5rem 0.5rem 0 0 var(--color-accent-1)", // Works cover
     "hard-coral": "1.25rem 1.25rem 0 0 var(--color-accent-3)",
   },
 
@@ -178,6 +180,13 @@ export const tokens = {
     sectionPaddingY: "clamp(4rem, 3rem + 5vw, 8rem)",
     gutter: "clamp(1rem, 0.5rem + 2.5vw, 2.5rem)",
     coverRatio: "4 / 3",
+    workCoverRatio: "16 / 10", // project covers in Works, from the design
+    workCard: "color-mix(in oklab, var(--color-bg), var(--color-text) 7%)", // the opened project card: a slightly darker cream
+    workLine: "color-mix(in oklch, var(--color-border) 45%, transparent)", // row dividers, chip and search outlines
+    lineClampWorkSummary: "18", // safety net for a 500 character summary on a phone
+    lineClampWorkSide: "7", // summary lines beside the cover on a tablet, so they end above its bottom edge
+    workPanelMinHeight: "52rem", // PROVISIONAL, room for the desktop preview panel beside a short list
+    worksPageSize: "10", // how many projects show before Show more, and how many each press adds
     tapTarget: "2.75rem",
     iconSm: "1rem",
     iconMd: "1.5rem",
@@ -425,6 +434,9 @@ export const tokens = {
     faqStripGap: "0.75rem",
     faqFade: "3rem", // phones: the fade at the right edge of the strip that hints there is more
     faqScrollThumb: "color-mix(in oklch, var(--color-paper) 30%, transparent)",
+    faqVoiceButton: "2.75rem", // the round play button in a voice note (the minimum tap target)
+    faqVoiceWave: "1.5rem", // height of the wavy line
+    faqVoiceMin: "12rem", // the narrowest a reply with a voice note gets, so the wavy line stays readable
     faqCardMin: "calc(var(--layout-faq-chat-height) + 10rem)", // the empty card shown while the chat code loads, so nothing jumps
     faqCardRadius: "2.5rem",
     faqCardPad: "clamp(1rem, 0.6rem + 2vw, 1.5rem)",

@@ -33,7 +33,7 @@ type TimelineStageProps = {
   /** The site name from the site settings. Required in Studio. */
   name: string;
   /** The role tag labels from the hero document, in order. A missing or empty one leaves its track with a filler clip in its place. */
-  roles?: string[];
+  roles?: { title: string; slug?: string | null }[];
 };
 
 export function TimelineStage({ greeting, name, roles = [] }: TimelineStageProps) {
@@ -66,7 +66,8 @@ export function TimelineStage({ greeting, name, roles = [] }: TimelineStageProps
               {TRACKS.map((track) => {
                 const id = track.id;
                 const after = GHOSTS[id].after;
-                const roleTitle = id === "V1" ? undefined : roles[ROLE_INDEX[id]]?.trim();
+                const role = id === "V1" ? undefined : roles[ROLE_INDEX[id]];
+                const roleTitle = role?.title.trim();
 
                 return (
                   <div key={id} className={cn("relative", track.row, track.slot)}>
@@ -75,7 +76,22 @@ export function TimelineStage({ greeting, name, roles = [] }: TimelineStageProps
                     {id === "V1" ? (
                       <NameClip greeting={greeting} name={name} />
                     ) : roleTitle ? (
-                      <RoleClip track={id} title={roleTitle} />
+                      <RoleClip
+                        track={id}
+                        title={roleTitle}
+                        link={
+                          role?.slug ? (
+                            <a
+                              href={`#works-${role.slug}`}
+                              aria-label={`See ${roleTitle} work`}
+                              className={cn(
+                                "focus-ring-paper absolute inset-0 rounded-(--layout-timeline-clip-radius)",
+                                id === "A2" ? "hover:bg-ink/10" : "hover:bg-paper/15",
+                              )}
+                            />
+                          ) : null
+                        }
+                      />
                     ) : (
                       <GhostClip side="fill" name={FILLERS[id]} />
                     )}

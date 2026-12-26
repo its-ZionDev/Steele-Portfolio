@@ -21,6 +21,9 @@ export type FilmFrame = {
   label: string;
   title: string;
   description: string | null;
+  /** The linked category and the Works filter it opens, when the frame has one. */
+  category: string | null;
+  href: string | null;
   /** The picture or the drawn placeholder, built on the server. */
   visual: ReactNode;
 };
@@ -189,6 +192,11 @@ export function FilmstripCycle({ frames }: { frames: FilmFrame[] }) {
                 <h3 className="text-lg font-bold wrap-break-word text-accent-3">{frame.title}</h3>
                 {frame.description ? (
                   <p className="text-sm wrap-break-word">{frame.description}</p>
+                ) : null}
+                {frame.href ? (
+                  <a href={frame.href} className="focus-ring text-sm font-bold underline">
+                    See {frame.category} work
+                  </a>
                 ) : null}
               </div>
             </div>

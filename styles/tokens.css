@@ -194,6 +194,8 @@
   --radius-bar: 1.25rem;
   --shadow-hard-sm: 0.25rem 0.25rem 0 0 var(--color-ink);
   --shadow-hard-md: 0.5rem 0.5rem 0 0 var(--color-ink);
+  --shadow-hard-teal: 0.5rem 0.5rem 0 0 var(--color-accent-2);
+  --shadow-hard-gold: 0.5rem 0.5rem 0 0 var(--color-accent-1);
   --shadow-hard-coral: 1.25rem 1.25rem 0 0 var(--color-accent-3);
   --breakpoint-roomy: 31.25rem;
   --breakpoint-tablet: 46.5rem;
@@ -211,6 +213,13 @@
   --layout-section-padding-y: clamp(4rem, 3rem + 5vw, 8rem);
   --layout-gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   --layout-cover-ratio: 4 / 3;
+  --layout-work-cover-ratio: 16 / 10;
+  --layout-work-card: color-mix(in oklab, var(--color-bg), var(--color-text) 7%);
+  --layout-work-line: color-mix(in oklch, var(--color-border) 45%, transparent);
+  --layout-line-clamp-work-summary: 18;
+  --layout-line-clamp-work-side: 7;
+  --layout-work-panel-min-height: 52rem;
+  --layout-works-page-size: 10;
   --layout-tap-target: 2.75rem;
   --layout-icon-sm: 1rem;
   --layout-icon-md: 1.5rem;
@@ -417,6 +426,9 @@
   --layout-faq-strip-gap: 0.75rem;
   --layout-faq-fade: 3rem;
   --layout-faq-scroll-thumb: color-mix(in oklch, var(--color-paper) 30%, transparent);
+  --layout-faq-voice-button: 2.75rem;
+  --layout-faq-voice-wave: 1.5rem;
+  --layout-faq-voice-min: 12rem;
   --layout-faq-card-min: calc(var(--layout-faq-chat-height) + 10rem);
   --layout-faq-card-radius: 2.5rem;
   --layout-faq-card-pad: clamp(1rem, 0.6rem + 2vw, 1.5rem);

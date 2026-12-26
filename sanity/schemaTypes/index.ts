@@ -13,6 +13,7 @@ import { faq } from "./documents/faq";
 import { sectionCopy } from "./documents/sectionCopy";
 import { education } from "./documents/education";
 import { experience } from "./documents/experience";
+import { project } from "./documents/project";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
@@ -24,6 +25,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     education,
     experience,
     category,
+    project,
     imageWithAlt,
     link,
     socialLink,

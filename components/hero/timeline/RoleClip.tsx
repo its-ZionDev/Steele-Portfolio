@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { makeBars } from "@/components/hero/timeline/bars";
 import { type Track } from "@/components/hero/timeline/clips";
@@ -39,12 +39,14 @@ type RoleClipProps = {
   track: RoleTrack;
   /** The role tag label from the hero document. An empty label draws nothing. */
   title: string;
+  /** The link to the role's Works filter. It sits inside the clip, so only the clip reacts. */
+  link?: ReactNode;
 };
 
-export function RoleClip({ track, title }: RoleClipProps) {
+export function RoleClip({ track, title, link }: RoleClipProps) {
   const label = title.trim();
   if (!label) return null;
-  if (track === "V2") return <EditorClip title={label} />;
+  if (track === "V2") return <EditorClip title={label} link={link} />;
 
   return (
     <div
@@ -150,6 +152,7 @@ export function RoleClip({ track, title }: RoleClipProps) {
           ))}
         </span>
       ) : null}
+      {link}
     </div>
   );
 }

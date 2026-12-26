@@ -94,6 +94,50 @@ export type ImageWithAlt = {
   caption?: string;
 };
 
+export type CategoryReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "category";
+};
+
+export type Project = {
+  _id: string;
+  _type: "project";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  previousSlugs?: Array<string>;
+  category?: CategoryReference;
+  date?: string;
+  summary?: string;
+  cover?: ImageWithAlt;
+  credits?: Array<{
+    role?: string;
+    name?: string;
+    _type: "credit";
+    _key: string;
+  }>;
+  tools?: Array<string>;
+  status?: "ongoing" | "complete";
+  links?: Array<
+    {
+      _key: string;
+    } & Link
+  >;
+  featured?: boolean;
+  seo?: Seo;
+  orderRank?: string;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
 export type Experience = {
   _id: string;
   _type: "experience";
@@ -134,6 +178,18 @@ export type SectionCopy = {
   faqHeadingAccent?: string;
   faqListLabel?: string;
   faqPrompt?: string;
+  worksHeading?: string;
+  worksIntro?: string;
+  worksMadeWithLabel?: string;
+  worksReadMoreLabel?: string;
+  worksComingSoon?: string;
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
 };
 
 export type Faq = {
@@ -146,16 +202,14 @@ export type Faq = {
   items?: Array<{
     question?: string;
     answer?: string;
+    voiceNote?: {
+      asset?: SanityFileAssetReference;
+      media?: unknown;
+      _type: "file";
+    };
     _type: "faqItem";
     _key: string;
   }>;
-};
-
-export type CategoryReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "category";
 };
 
 export type About = {
@@ -275,20 +329,8 @@ export type Category = {
     | "clapper"
     | "star";
   stampLabel?: string;
+  color?: "gold" | "teal" | "coral" | "grey";
   orderRank?: string;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
-
-export type SanityFileAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
 };
 
 export type SiteSettings = {
@@ -439,16 +481,17 @@ export type AllSanitySchemaTypes =
   | SocialLink
   | Link
   | ImageWithAlt
+  | CategoryReference
+  | Project
+  | Slug
   | Experience
   | Education
   | SectionCopy
+  | SanityFileAssetReference
   | Faq
-  | CategoryReference
   | About
   | Hero
   | Category
-  | Slug
-  | SanityFileAssetReference
   | SiteSettings
   | SanityImageCrop
   | SanityImageHotspot
@@ -586,6 +629,20 @@ export type HeaderHeroQueryResult = {
         replyTime: null;
         turnaround: null;
         tools: null;
+        roleTags: null;
+        tickets: null;
+        heroMedia: null;
+      }
+    | {
+        greeting: null;
+        introRich: null;
+        speakerName: null;
+        statement: null;
+        thirdLine: null;
+        speakerAvatar: null;
+        replyTime: null;
+        turnaround: null;
+        tools: Array<string> | null;
         roleTags: null;
         tickets: null;
         heroMedia: null;
@@ -834,7 +891,7 @@ export type AboutQueryResult = {
 
 // Source: sanity/lib/queries.ts
 // Variable: faqQuery
-// Query: {    "faq": *[_id == "faq"][0]{      "items": items[]{ _key, question, answer },      avatar{        alt,        decorative,        "image": image{          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },          hotspot,          crop        }      }    },    "copy": *[_id == "sectionCopy"][0]{ faqLabel, faqHeading, faqHeadingAccent, faqListLabel, faqPrompt },    "settings": *[_id == "siteSettings"][0]{      siteName,      availabilityStatus,      availableText,      busyText,      bookedText    }  }
+// Query: {    "faq": *[_id == "faq"][0]{      "items": items[]{ _key, question, answer, "voiceUrl": voiceNote.asset->url },      avatar{        alt,        decorative,        "image": image{          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },          hotspot,          crop        }      }    },    "copy": *[_id == "sectionCopy"][0]{ faqLabel, faqHeading, faqHeadingAccent, faqListLabel, faqPrompt },    "settings": *[_id == "siteSettings"][0]{      siteName,      availabilityStatus,      availableText,      busyText,      bookedText    }  }
 export type FaqQueryResult = {
   faq:
     | {
@@ -846,6 +903,7 @@ export type FaqQueryResult = {
           _key: string;
           question: string | null;
           answer: string | null;
+          voiceUrl: string | null;
         }> | null;
         avatar: {
           alt: string | null;
@@ -901,6 +959,87 @@ export type FaqQueryResult = {
     | null;
 };
 
+// Source: sanity/lib/queries.ts
+// Variable: worksQuery
+// Query: {    "copy": *[_id == "sectionCopy"][0]{ worksHeading, worksIntro, worksMadeWithLabel, worksReadMoreLabel, worksComingSoon },    "categories": *[_type == "category" && count(*[_type == "project" && references(^._id)]) > 0]      | order(orderRank asc){ _id, title, "slug": slug.current, color },    "projects": *[_type == "project" && defined(slug.current)] | order(orderRank asc, date asc){      _id,      title,      "slug": slug.current,      date,      summary,      // Only what the card shows. The full lists belong to the project page.      "credits": credits[0...3]{ _key, role, name },      "tools": tools[0...4],      status,      "links": links[0...2]{ _key, label, url },      "category": category->{ title, "slug": slug.current, color, icon },      "cover": cover{        alt,        decorative,        "image": image{ asset->{ _id, metadata{ dimensions{ width, height } } }, hotspot, crop }      }    }  }
+export type WorksQueryResult = {
+  copy:
+    | {
+        worksHeading: null;
+        worksIntro: null;
+        worksMadeWithLabel: null;
+        worksReadMoreLabel: null;
+        worksComingSoon: null;
+      }
+    | {
+        worksHeading: string | null;
+        worksIntro: string | null;
+        worksMadeWithLabel: string | null;
+        worksReadMoreLabel: string | null;
+        worksComingSoon: string | null;
+      }
+    | null;
+  categories: Array<{
+    _id: string;
+    title: string | null;
+    slug: string | null;
+    color: "coral" | "gold" | "grey" | "teal" | null;
+  }>;
+  projects: Array<{
+    _id: string;
+    title: string | null;
+    slug: string | null;
+    date: string | null;
+    summary: string | null;
+    credits: Array<{
+      _key: string;
+      role: string | null;
+      name: string | null;
+    }> | null;
+    tools: Array<string> | null;
+    status: "complete" | "ongoing" | null;
+    links: Array<{
+      _key: string;
+      label: string | null;
+      url: string | null;
+    }> | null;
+    category: {
+      title: string | null;
+      slug: string | null;
+      color: "coral" | "gold" | "grey" | "teal" | null;
+      icon:
+        | "book"
+        | "clapper"
+        | "cube"
+        | "headphones"
+        | "image"
+        | "microphone"
+        | "music"
+        | "pen"
+        | "star"
+        | "video"
+        | null;
+    } | null;
+    cover: {
+      alt: string | null;
+      decorative: boolean | null;
+      image: {
+        asset: {
+          _id: string;
+          metadata: {
+            dimensions: {
+              width: number | null;
+              height: number | null;
+            } | null;
+          } | null;
+        } | null;
+        hotspot: SanityImageHotspot | null;
+        crop: SanityImageCrop | null;
+      } | null;
+    } | null;
+  }>;
+};
+
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
@@ -910,6 +1049,7 @@ declare module "@sanity/client" {
     '\n  *[_id == "theme"][0]{\n    bg,\n    surface,\n    surfaceAlt,\n    text,\n    textMuted,\n    accent1,\n    accent2,\n    accent3,\n    border\n  }\n': ThemeQueryResult;
     '\n  {\n    "settings": *[_id == "siteSettings"][0]{\n      siteName,\n      tagline,\n      contactEmail,\n      "logo": logo{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      "socialLinks": socialLinks[0...3]{ _key, platform, url },\n      availabilityStatus,\n      availableText,\n      busyText,\n      bookedText\n    },\n    "hero": *[_id == "hero"][0]{\n      greeting,\n      introRich,\n      speakerName,\n      statement,\n      thirdLine,\n      speakerAvatar{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      replyTime,\n      turnaround,\n      tools,\n      "roleTags": roleTags[]{\n        _key,\n        label,\n        "category": category->{ title, "slug": slug.current }\n      },\n      "tickets": tickets[]{\n        _key,\n        heading,\n        body,\n        "media": media{\n          alt,\n          decorative,\n          "image": image{\n            asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n            hotspot,\n            crop\n          }\n        }\n      },\n      heroMedia{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      }\n    }\n  }\n': HeaderHeroQueryResult;
     '\n  {\n    "about": *[_id == "about"][0]{\n      headingRich,\n      body,\n      role,\n      showAge,\n      offHours,\n      photo{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      },\n      "skillChips": skillChips[]{\n        _key,\n        label,\n        description,\n        "category": category->{ title, "slug": slug.current, icon },\n        "image": image{\n          alt,\n          decorative,\n          "image": image{\n            asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n            hotspot,\n            crop\n          }\n        }\n      }\n    },\n    "copy": *[_id == "sectionCopy"][0]{ aboutLabel, educationHeading, experienceHeading },\n    "education": *[_type == "education"]\n      | order(coalesce(endYear, 9999) desc, startYear desc){\n        _id,\n        title,\n        subtitle,\n        startYear,\n        endYear,\n        description\n      },\n    "experience": *[_type == "experience"]\n      | order(coalesce(endYear, 9999) desc, startYear desc){\n        _id,\n        organization,\n        role,\n        startYear,\n        endYear,\n        description\n      },\n    "cvUrl": *[_id == "siteSettings"][0].cvFile.asset->url\n  }\n': AboutQueryResult;
-    '\n  {\n    "faq": *[_id == "faq"][0]{\n      "items": items[]{ _key, question, answer },\n      avatar{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      }\n    },\n    "copy": *[_id == "sectionCopy"][0]{ faqLabel, faqHeading, faqHeadingAccent, faqListLabel, faqPrompt },\n    "settings": *[_id == "siteSettings"][0]{\n      siteName,\n      availabilityStatus,\n      availableText,\n      busyText,\n      bookedText\n    }\n  }\n': FaqQueryResult;
+    '\n  {\n    "faq": *[_id == "faq"][0]{\n      "items": items[]{ _key, question, answer, "voiceUrl": voiceNote.asset->url },\n      avatar{\n        alt,\n        decorative,\n        "image": image{\n          asset->{ _id, metadata{ lqip, dimensions{ width, height } } },\n          hotspot,\n          crop\n        }\n      }\n    },\n    "copy": *[_id == "sectionCopy"][0]{ faqLabel, faqHeading, faqHeadingAccent, faqListLabel, faqPrompt },\n    "settings": *[_id == "siteSettings"][0]{\n      siteName,\n      availabilityStatus,\n      availableText,\n      busyText,\n      bookedText\n    }\n  }\n': FaqQueryResult;
+    '\n  {\n    "copy": *[_id == "sectionCopy"][0]{ worksHeading, worksIntro, worksMadeWithLabel, worksReadMoreLabel, worksComingSoon },\n    "categories": *[_type == "category" && count(*[_type == "project" && references(^._id)]) > 0]\n      | order(orderRank asc){ _id, title, "slug": slug.current, color },\n    "projects": *[_type == "project" && defined(slug.current)] | order(orderRank asc, date asc){\n      _id,\n      title,\n      "slug": slug.current,\n      date,\n      summary,\n      // Only what the card shows. The full lists belong to the project page.\n      "credits": credits[0...3]{ _key, role, name },\n      "tools": tools[0...4],\n      status,\n      "links": links[0...2]{ _key, label, url },\n      "category": category->{ title, "slug": slug.current, color, icon },\n      "cover": cover{\n        alt,\n        decorative,\n        "image": image{ asset->{ _id, metadata{ dimensions{ width, height } } }, hotspot, crop }\n      }\n    }\n  }\n': WorksQueryResult;
   }
 }

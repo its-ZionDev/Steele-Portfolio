@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
@@ -49,9 +51,10 @@ function Sprockets() {
 type EditorClipProps = {
   /** The role tag label from the hero document. */
   title: string;
+  link?: ReactNode;
 };
 
-export function EditorClip({ title }: EditorClipProps) {
+export function EditorClip({ title, link }: EditorClipProps) {
   return (
     <div
       data-editor-clip
@@ -105,6 +108,7 @@ export function EditorClip({ title }: EditorClipProps) {
       </div>
 
       <Sprockets />
+      {link}
     </div>
   );
 }

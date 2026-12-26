@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { GrainDefs, WorkArt, workLabelTone } from "@/components/ui/RecentWorkArt";
+import { WorkArt, workLabelTone } from "@/components/ui/RecentWorkArt";
 import { Icon } from "@/components/ui/Icon";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { cn } from "@/lib/cn";
@@ -119,7 +119,6 @@ export function RecentWorks({ works }: { works: RecentWork[] }) {
 
   return (
     <div className="@container flex min-h-0 flex-1 flex-col justify-center">
-      {items.length > 0 ? <GrainDefs /> : null}
       <ul className="tablet:grid-cols-4 desktop:grid-cols-2 desktop:min-h-(--layout-works-min-height) desktop:max-h-(--layout-works-max-height) desktop:flex-1 desktop:grid-rows-2 grid grid-cols-2 gap-3">
         {items.map((work, index) => (
           <li key={work.id} className="desktop:flex">

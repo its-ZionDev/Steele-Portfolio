@@ -104,6 +104,10 @@ async function main() {
     faqHeadingAccent: "I Answer",
     faqListLabel: "Suggested questions",
     faqPrompt: "Pick one of the most frequently asked questions",
+    worksHeading: "Works",
+    worksMadeWithLabel: "Made with",
+    worksReadMoreLabel: "Read more",
+    worksComingSoon: "Projects coming soon",
   };
 
   const singletons: IdentifiedSanityDocumentStub[] = [siteSettings, theme, sectionCopy];
@@ -128,18 +132,22 @@ async function main() {
       faqHeading: sectionCopy.faqHeading,
       faqListLabel: sectionCopy.faqListLabel,
       faqPrompt: sectionCopy.faqPrompt,
+      worksHeading: sectionCopy.worksHeading,
+      worksMadeWithLabel: sectionCopy.worksMadeWithLabel,
+      worksReadMoreLabel: sectionCopy.worksReadMoreLabel,
+      worksComingSoon: sectionCopy.worksComingSoon,
     })
     .commit();
   console.log("  ensured section copy headings");
 
   // Categories: fixed IDs so the seed can run again safely. Rank keeps the order draggable in Studio.
   const categories = [
-    { slug: "music", title: "Music", icon: "music" },
-    { slug: "voice", title: "Voice", icon: "microphone" },
-    { slug: "novel", title: "Novel", icon: "book" },
-    { slug: "3d", title: "3D", icon: "cube" },
-    { slug: "video", title: "Video", icon: "video" },
-    { slug: "render", title: "Render", icon: "image" },
+    { slug: "music", color: "coral", title: "Music", icon: "music" },
+    { slug: "voice", color: "grey", title: "Voice", icon: "microphone" },
+    { slug: "novel", color: "gold", title: "Novel", icon: "book" },
+    { slug: "3d", color: "teal", title: "3D", icon: "cube" },
+    { slug: "video", color: "grey", title: "Video", icon: "video" },
+    { slug: "render", color: "grey", title: "Render", icon: "image" },
   ];
 
   let rank = LexoRank.min();
@@ -151,8 +159,14 @@ async function main() {
       title: category.title,
       slug: { _type: "slug", current: category.slug },
       icon: category.icon,
+      color: category.color,
       orderRank: rank.toString(),
     });
+    // Categories seeded before the color field existed get it here
+    await client
+      .patch(`category-${category.slug}`)
+      .setIfMissing({ color: category.color })
+      .commit();
     console.log(`  ensured category-${category.slug}`);
   }
 
@@ -422,6 +436,53 @@ async function main() {
     console.log("  ensured faq");
   }
 
+  // Works (Phase 5): placeholder projects from the design, without covers
+  const projectDoc = (key: string, title: string, category: string, date: string) => {
+    rank = rank.genNext().genNext();
+    return {
+      _id: `project-${key}`,
+      _type: "project",
+      title,
+      slug: { _type: "slug", current: key },
+      category: categoryRef(category),
+      date,
+      summary: "[Two or three lines about this project and Steele's role in it]",
+      orderRank: rank.toString(),
+    };
+  };
+  const projects = [
+    projectDoc("music-composing", "Music Composing", "music", "2026-01-05"),
+    projectDoc("podcast-mix", "Podcast Mix", "voice", "2026-05-25"),
+    projectDoc("first-novel-chapter", "This is my first novel chapter", "novel", "2026-09-09"),
+    projectDoc("short-film", "Short Film", "3d", "2026-09-09"),
+    projectDoc("mindstep-soundtrack", "Project Mindstep Soundtrack", "music", "2026-10-07"),
+    projectDoc("fan-dubs", "Totally Accurate Fan Dubs", "voice", "2026-10-08"),
+    projectDoc("web-novel", "Web Novel Project", "novel", "2025-01-12"),
+    projectDoc("3d-environment", "3D Environment Modeling", "3d", "2025-08-19"),
+  ];
+
+  for (const project of projects) {
+    if (reset) {
+      await client.createOrReplace(project);
+      console.log(`  reset   ${project._id}`);
+    } else {
+      await client.createIfNotExists(project);
+      console.log(`  ensured ${project._id}`);
+    }
+    // PROVISIONAL card details, added only where a project has none
+    await client
+      .patch(project._id)
+      .setIfMissing({
+        credits: [{ _key: "role", _type: "credit", role: "[Role]", name: "Austen Steele" }],
+        tools: ["[Tool one]", "[Tool two]", "[Tool three]"],
+        status: "complete",
+        links: [
+          { _key: "link", _type: "link", label: "[Listen or view]", url: "https://example.com" },
+        ],
+      })
+      .commit();
+  }
+
   if (testContent) {
     // Every text field filled to its limit (see the schema document)
     await client.createOrReplace({
@@ -545,6 +606,11 @@ async function main() {
       faqHeadingAccent: longText(30),
       faqListLabel: longText(30),
       faqPrompt: longText(60),
+      worksHeading: longText(40),
+      worksIntro: longText(120),
+      worksMadeWithLabel: longText(20),
+      worksReadMoreLabel: longText(20),
+      worksComingSoon: longText(40),
     });
     console.log("  filled  education, experience and section copy to their limits");
 
@@ -558,6 +624,37 @@ async function main() {
       })),
     });
     console.log("  filled  faq to its limits");
+
+    // 14 more projects at their limits, so Show more, search and the filters have enough to work on
+    const slugs = ["music", "voice", "novel", "3d", "video", "render", "test-1"];
+    for (let n = 1; n <= 14; n++) {
+      const month = String((n % 12) + 1).padStart(2, "0");
+      const title = `${n} ${longText(35)}`.slice(0, 35);
+      await client.createOrReplace({
+        ...projectDoc(
+          `test-${n}`,
+          title,
+          slugs[n % slugs.length]!,
+          `${n % 2 ? 2026 : 2025}-${month}-15`,
+        ),
+        summary: longText(500),
+        credits: [1, 2, 3].map((i) => ({
+          _key: `c${i}`,
+          _type: "credit",
+          role: longText(30),
+          name: longText(40),
+        })),
+        tools: [1, 2, 3, 4].map((i) => `${i} ${longText(22)}`),
+        status: "ongoing",
+        links: [1, 2].map((i) => ({
+          _key: `l${i}`,
+          _type: "link",
+          label: longText(50),
+          url: "https://example.com",
+        })),
+      });
+    }
+    console.log("  filled  14 test projects");
   }
 
   console.log("Done.");

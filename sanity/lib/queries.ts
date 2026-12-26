@@ -168,7 +168,7 @@ export const aboutQuery = defineQuery(`
 export const faqQuery = defineQuery(`
   {
     "faq": *[_id == "faq"][0]{
-      "items": items[]{ _key, question, answer },
+      "items": items[]{ _key, question, answer, "voiceUrl": voiceNote.asset->url },
       avatar{
         alt,
         decorative,
@@ -186,6 +186,37 @@ export const faqQuery = defineQuery(`
       availableText,
       busyText,
       bookedText
+    }
+  }
+`);
+
+/**
+ * The Works section. Projects come in drag order, then by date. Lean on purpose: no body, credits or
+ * tools, and no blur preview on covers, to keep the inline page data small. Only categories that have
+ * a project get a filter chip.
+ */
+export const worksQuery = defineQuery(`
+  {
+    "copy": *[_id == "sectionCopy"][0]{ worksHeading, worksIntro, worksMadeWithLabel, worksReadMoreLabel, worksComingSoon },
+    "categories": *[_type == "category" && count(*[_type == "project" && references(^._id)]) > 0]
+      | order(orderRank asc){ _id, title, "slug": slug.current, color },
+    "projects": *[_type == "project" && defined(slug.current)] | order(orderRank asc, date asc){
+      _id,
+      title,
+      "slug": slug.current,
+      date,
+      summary,
+      // Only what the card shows. The full lists belong to the project page.
+      "credits": credits[0...3]{ _key, role, name },
+      "tools": tools[0...4],
+      status,
+      "links": links[0...2]{ _key, label, url },
+      "category": category->{ title, "slug": slug.current, color, icon },
+      "cover": cover{
+        alt,
+        decorative,
+        "image": image{ asset->{ _id, metadata{ dimensions{ width, height } } }, hotspot, crop }
+      }
     }
   }
 `);

@@ -813,3 +813,84 @@
 .faq-fade-right {
   background: linear-gradient(to right, transparent, var(--layout-faq-card-bg));
 }
+
+/* The played part of a voice note's wavy line. --faq-voice-progress (0% to 100%) is set from code while it plays. */
+.faq-voice-fill {
+  clip-path: inset(0 calc(100% - var(--faq-voice-progress, 0%)) 0 0);
+}
+
+/* ============================================================
+   Works
+   ============================================================ */
+
+/* A project row: a plain line when closed, a lifted card with an ink outline and hard shadow when open. */
+@utility work-row {
+  border: var(--border-width-base) solid transparent;
+  border-radius: var(--radius-md);
+  transition-property: background-color, border-color, box-shadow, margin;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-smooth);
+  /* Closing: stay a card until the content has slid shut */
+  transition-delay: var(--duration-slide);
+
+  &[open] {
+    margin-block: var(--spacing-6);
+    border-color: var(--color-ink);
+    transition-delay: 0s;
+    background-color: var(--layout-work-card);
+    box-shadow: var(--shadow-hard-teal);
+  }
+
+  /* Desktop: the open row is the dark selected item in the list, and its content is the panel */
+  @variant desktop {
+    &[open] {
+      margin-block: 0;
+      background-color: var(--color-ink);
+      box-shadow: none;
+    }
+
+    &&::details-content {
+      transition: none;
+    }
+
+    /* One row hands over to the next at once: no waiting for anything to slide shut */
+    transition-property: background-color;
+    transition-delay: 0s;
+    transition-duration: var(--duration-fast);
+
+    > summary {
+      transition: color var(--duration-fast) var(--ease-smooth);
+    }
+  }
+}
+
+/* The frame around a project cover. */
+@utility work-frame {
+  border: var(--border-width-base) solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-hard-gold);
+}
+
+/* The cover and then the summary slide in as a card opens. Reduced motion sets the durations to zero. */
+@utility animate-work-in {
+  animation: work-in var(--duration-slow) var(--ease-smooth) both;
+}
+
+@utility animate-work-in-late {
+  animation: work-in var(--duration-slow) var(--ease-smooth) var(--duration-fast) both;
+}
+
+@keyframes work-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing-4));
+  }
+}
+
+/* The focus ring on a box whose input has keyboard focus, so it follows the whole search bar. */
+@utility focus-ring-within {
+  &:has(:focus-visible) {
+    outline: var(--border-width-thick) solid var(--color-text);
+    outline-offset: var(--spacing-1);
+  }
+}

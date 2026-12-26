@@ -131,7 +131,7 @@ export function AboutSection({ data }: { data: AboutQueryResult | null }) {
         <Filmstrip chips={about.skillChips ?? []} />
 
         {cvUrl ? (
-          <div className="flex items-center justify-center gap-(--layout-about-cv-gap)">
+          <div className="flex items-center tablet:mt-8 justify-center gap-(--layout-about-cv-gap)">
             <SpeedLines />
             <a
               href={cvUrl}

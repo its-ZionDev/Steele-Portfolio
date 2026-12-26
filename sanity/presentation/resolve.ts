@@ -11,6 +11,10 @@ export const resolve: PresentationPluginOptions["resolve"] = {
       message: "The colors apply to every page",
       locations: [{ title: "Home page", href: "/" }],
     }),
+    project: defineLocations({
+      message: "Shown in Works on the home page",
+      locations: [{ title: "Home page", href: "/" }],
+    }),
     hero: defineLocations({
       message: "Shown at the top of the home page",
       locations: [{ title: "Home page", href: "/" }],

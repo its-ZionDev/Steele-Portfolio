@@ -13,6 +13,7 @@ import { sanityFetch } from "@/sanity/lib/fetch";
 import { siteSettingsQuery } from "@/sanity/lib/queries";
 import { AvailabilityBadge } from "@/components/ui/AvailabilityBadge";
 import { SocialIconLink } from "@/components/ui/SocialIconLink";
+import { ComingSoon } from "@/components/works/ComingSoon";
 
 export const metadata: Metadata = {
   title: "Components (dev)",
@@ -196,6 +197,9 @@ export default async function DevComponentsPage() {
         <SocialIconLink platform="tiktok" url="https://example.com" />
         <SocialIconLink platform="discord" url="https://example.com" />
         <SocialIconLink platform="link" url="https://example.com" />
+      </div>
+      <div className="bg-paper">
+        <ComingSoon />
       </div>
     </main>
   );

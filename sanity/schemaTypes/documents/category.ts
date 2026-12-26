@@ -56,6 +56,23 @@ export const category = defineType({
       validation: (rule) => rule.max(12),
       components: { input: charCounter(12) },
     }),
+    defineField({
+      name: "color",
+      title: "Color",
+      type: "string",
+      description:
+        "The dot beside this category in Works. It follows the site palette. Grey if empty.",
+      options: {
+        list: [
+          { title: "Gold", value: "gold" },
+          { title: "Teal", value: "teal" },
+          { title: "Coral", value: "coral" },
+          { title: "Grey", value: "grey" },
+        ],
+        layout: "radio",
+        direction: "horizontal",
+      },
+    }),
     orderRankField({ type: "category" }),
   ],
   validation: (rule) =>

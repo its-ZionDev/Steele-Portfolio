@@ -14,4 +14,5 @@ export const IMAGE_SIZES = {
   aboutPhoto: `(min-width: ${desktop}) 480px, (min-width: ${tablet}) 46vw, 280px`,
   aboutFrame: `(min-width: ${desktop}) 272px, (min-width: ${tablet}) 192px, 144px`,
   faqAvatar: "40px",
+  workCover: `(min-width: ${tablet}) 320px, 100vw`,
 } as const;

@@ -74,6 +74,27 @@ export function warnOver(mb: number, fix: string): CustomValidator {
   };
 }
 
+/** The audio types a voice note may have: MP3 or AAC (an .m4a file reports one of the mp4 types). */
+const AUDIO_TYPES = new Set([
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/aac",
+  "audio/aacp",
+  "audio/mp4",
+  "audio/x-m4a",
+]);
+
+/** Use with .error(): the file must be MP3 or AAC audio. */
+export function onlyAudio(): CustomValidator {
+  return async (value, context) => {
+    const asset = await readAsset(value, context);
+    if (asset?.mimeType && !AUDIO_TYPES.has(asset.mimeType)) {
+      return "This must be an MP3 or AAC audio file.";
+    }
+    return true;
+  };
+}
+
 /** Use with .error(): the file must be a PDF. */
 export function onlyPdf(): CustomValidator {
   return async (value, context) => {

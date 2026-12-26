@@ -2,13 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { VoiceNote } from "@/components/faq/VoiceNote";
 import { TriangleArrow } from "@/components/ui/TriangleArrow";
 import { cn } from "@/lib/cn";
 import { cssMs } from "@/lib/cssToken";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 import { pad } from "@/lib/timecode";
 
-export type FaqItem = { key: string; question: string; answer: string };
+export type FaqItem = {
+  key: string;
+  question: string;
+  answer: string;
+  /** The address of the optional voice note, or null. */
+  voiceUrl: string | null;
+};
 
 export type FaqChatProps = {
   items: FaqItem[];
@@ -23,12 +30,12 @@ export type FaqChatProps = {
   prompt: string;
   listLabel: string;
   /** Drawn on the server from components/ui/Icon, because client components do not import it. */
-  icons: { reset: ReactNode; seen: ReactNode; asked: ReactNode };
+  icons: { reset: ReactNode; seen: ReactNode; asked: ReactNode; play: ReactNode; pause: ReactNode };
 };
 
 type Message =
   | { id: string; from: "visitor"; text: string; seen: boolean }
-  | { id: string; from: "steele"; text: string; time: string };
+  | { id: string; from: "steele"; text: string; voiceUrl: string | null; time: string };
 
 const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
@@ -73,6 +80,7 @@ export function FaqChat({
   const [messages, setMessages] = useState<Message[]>([]);
   const [asked, setAsked] = useState<string[]>([]);
   const [typing, setTyping] = useState(0);
+  const [activeVoice, setActiveVoice] = useState<string | null>(null);
 
   const timers = useRef<number[]>([]);
   const logRef = useRef<HTMLDivElement>(null);
@@ -99,7 +107,13 @@ export function FaqChat({
     const reply = () =>
       setMessages((list) => [
         ...list,
-        { id: `a-${item.key}`, from: "steele", text: item.answer, time: nowTime() },
+        {
+          id: `a-${item.key}`,
+          from: "steele",
+          text: item.answer,
+          voiceUrl: item.voiceUrl,
+          time: nowTime(),
+        },
       ]);
 
     setAsked((list) => [...list, item.key]);
@@ -132,6 +146,7 @@ export function FaqChat({
     setMessages([]);
     setAsked([]);
     setTyping(0);
+    setActiveVoice(null);
   };
 
   // A tapped row becomes disabled, so focus moves to the next open row (or the reset button when none is left)
@@ -240,10 +255,27 @@ export function FaqChat({
                     className="size-(--layout-faq-reply-avatar) border-(length:--border-width-base) border-accent-2"
                   />
                   <div className="flex min-w-0 max-w-(--layout-faq-bubble-max) flex-col gap-1">
-                    <p className="text-faq-reply rounded-(--layout-faq-bubble-radius) rounded-bl-(--layout-faq-bubble-tail) bg-paper px-(--layout-faq-bubble-pad-x) py-(--layout-faq-bubble-pad-y) whitespace-pre-line text-ink">
-                      <span className="sr-only">{name} replied: </span>
-                      {message.text}
-                    </p>
+                    <div
+                      className={cn(
+                        "flex flex-col gap-3 rounded-(--layout-faq-bubble-radius) rounded-bl-(--layout-faq-bubble-tail) bg-paper px-(--layout-faq-bubble-pad-x) py-(--layout-faq-bubble-pad-y) text-ink",
+                        message.voiceUrl && "min-w-(--layout-faq-voice-min)",
+                      )}
+                    >
+                      {message.voiceUrl ? (
+                        <VoiceNote
+                          id={message.id}
+                          src={message.voiceUrl}
+                          label={`Voice note from ${name}`}
+                          activeId={activeVoice}
+                          onActivate={setActiveVoice}
+                          icons={icons}
+                        />
+                      ) : null}
+                      <p className="text-faq-reply whitespace-pre-line">
+                        <span className="sr-only">{name} replied: </span>
+                        {message.text}
+                      </p>
+                    </div>
                     <span aria-hidden className="text-faq-seen text-paper/60">
                       {message.time}
                     </span>

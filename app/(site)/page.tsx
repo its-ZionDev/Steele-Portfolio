@@ -3,6 +3,7 @@ import { stegaClean } from "next-sanity";
 import { HeroPanel } from "@/components/hero/HeroPanel";
 import { Monitor } from "@/components/hero/Monitor";
 import { RecentWorks } from "@/components/hero/RecentWorks";
+import { GrainDefs } from "@/components/ui/RecentWorkArt";
 import { TimelineStage } from "@/components/hero/timeline/TimelineStage";
 import { Transcript } from "@/components/hero/Transcript";
 import { Header } from "@/components/layout/Header";
@@ -11,7 +12,8 @@ import { Section } from "@/components/ui/Section";
 import { AboutSection } from "@/components/about/AboutSection";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { FaqSection } from "@/components/faq/FaqSection";
-import { aboutQuery, faqQuery, headerHeroQuery } from "@/sanity/lib/queries";
+import { aboutQuery, faqQuery, headerHeroQuery, worksQuery } from "@/sanity/lib/queries";
+import { WorksSection } from "@/components/works/WorksSection";
 
 /**
  * The name and greeting clip is always shown. These two are only a safety net for when Sanity returns
@@ -22,21 +24,38 @@ const FALLBACK_NAME = "Steele";
 
 export default async function HomePage() {
   // The three reads do not depend on each other, so they run together
-  const [data, aboutData, faqData] = await Promise.all([
+  const [data, aboutData, faqData, worksData] = await Promise.all([
     sanityFetch({ query: headerHeroQuery, tags: ["siteSettings", "hero"] }),
     sanityFetch({
       query: aboutQuery,
       tags: ["about", "sectionCopy", "siteSettings", "education", "experience"],
     }),
     sanityFetch({ query: faqQuery, tags: ["faq", "sectionCopy", "siteSettings"] }),
+    sanityFetch({ query: worksQuery, tags: ["project", "category", "sectionCopy"] }),
   ]);
 
   const siteName = data?.settings?.siteName ?? "";
   const name = stegaClean(siteName).trim() ? siteName : FALLBACK_NAME;
   const greeting = data?.hero?.greeting?.trim() || FALLBACK_GREETING;
   const roles = (data?.hero?.roleTags ?? []).map(
-    (tag: { label?: string | null }) => tag.label ?? "",
+    (tag: { label?: string | null; category?: { slug?: string | null } | null }) => ({
+      title: tag.label ?? "",
+      slug: stegaClean(tag.category?.slug),
+    }),
   );
+
+  // Recent works: the four newest projects. Until project pages exist, each one opens its Works filter.
+  const recent = [...(worksData?.projects ?? [])]
+    .sort((a, b) => (stegaClean(b.date) ?? "").localeCompare(stegaClean(a.date) ?? ""))
+    .slice(0, 4)
+    .map((project) => ({
+      id: project._id,
+      title: stegaClean(project.title) ?? "",
+      category: project.category?.title ?? "",
+      categoryIcon: stegaClean(project.category?.icon),
+      cover: project.cover,
+      href: `#works-${stegaClean(project.category?.slug)}`,
+    }));
 
   return (
     /*
@@ -47,6 +66,8 @@ export default async function HomePage() {
     <div className="bg-ink">
       <Header settings={data?.settings ?? null} />
       <main>
+        {/* The grain filter the drawn pictures share, so it is on the page only once */}
+        <GrainDefs />
         {/*
           On a phone the hero's top padding is the normal section padding, the same as the bottom.
           On tablet and up the top padding is the space the open menu fills, so the page does not move
@@ -72,14 +93,14 @@ export default async function HomePage() {
                   tools={data?.hero?.tools}
                 />
               }
-              // Phase 5 connects the latest four projects here
-              works={<RecentWorks works={[]} />}
+              works={<RecentWorks works={recent} />}
             />
           </div>
         </Section>
         <TicketSection tickets={data?.hero?.tickets} />
         <AboutSection data={aboutData} />
         <FaqSection data={faqData} />
+        <WorksSection data={worksData} />
       </main>
     </div>
   );

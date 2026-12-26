@@ -1,7 +1,7 @@
 import { stegaClean } from "next-sanity";
 
 import { FilmstripCycle, type FilmFrame } from "@/components/about/FilmstripCycle";
-import { GrainDefs, WorkArt } from "@/components/ui/RecentWorkArt";
+import { WorkArt } from "@/components/ui/RecentWorkArt";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { IMAGE_SIZES } from "@/lib/imageSizes";
 import type { AboutQueryResult } from "@/sanity.types";
@@ -25,6 +25,8 @@ export function Filmstrip({ chips }: { chips: Chips }) {
       label: stegaClean(title).trim(),
       title,
       description,
+      category: chip.category?.title ?? null,
+      href: chip.category?.slug ? `#works-${stegaClean(chip.category.slug)}` : null,
       visual: hasPicture(chip) ? (
         <span className="absolute inset-0 block">
           <SanityImage
@@ -41,11 +43,8 @@ export function Filmstrip({ chips }: { chips: Chips }) {
     };
   });
 
-  const needsGrain = chips.some((chip) => !hasPicture(chip));
-
   return (
     <>
-      {needsGrain ? <GrainDefs /> : null}
       <FilmstripCycle frames={frames} />
     </>
   );

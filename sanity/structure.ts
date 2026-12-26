@@ -27,6 +27,7 @@ export const structure: StructureResolver = (S, context) =>
                 .child(S.document().schemaType("faq").documentId("faq")),
             ]),
         ),
+      orderableDocumentListDeskItem({ type: "project", title: "Works", S, context }),
       orderableDocumentListDeskItem({
         type: "category",
         title: "Categories",

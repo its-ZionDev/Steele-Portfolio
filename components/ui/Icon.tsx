@@ -119,6 +119,12 @@ const SHAPES = {
     </>
   ),
   "chevron-down": <path d="M6 9l6 6 6-6" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </>
+  ),
   check: <path d="M5 13l4.5 4.5C11.5 12.5 14.5 9 19 7" />,
   "check-double": (
     <>
